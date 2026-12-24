@@ -21,6 +21,22 @@ LETTER     = (255, 255, 255)
 LETTER_SHA = (8,  56, 140)
 CORNER     = (176, 218, 255)
 
+# --- Lite badge (this repository only) -------------------------------------
+# HPCL-Lite is the Microsoft Store build line. A bolt badge in the lower-right
+# corner keeps the two builds distinguishable at a glance in the Start menu and
+# in the taskbar, without touching the 2x2 letter block.
+BADGE_BG   = (6,  38,  96)
+BOLT       = (255, 214, 64)
+BOLT_SHAPE = [
+    "..###.",
+    ".###..",
+    "###...",
+    "#####.",
+    "..###.",
+    "..##..",
+    ".##...",
+]
+
 # 5x5 square pixel font
 FONT = {
     'H': ["10001", "10001", "11111", "10001", "10001"],
@@ -28,6 +44,39 @@ FONT = {
     'C': ["01111", "10000", "10000", "10000", "01111"],
     'L': ["10000", "10000", "10000", "10000", "11111"],
 }
+
+def draw_badge(im, s):
+    """Draw the Lite bolt badge in the lower-right corner.
+
+    Below 32px the badge would eat the letter block and turn into a smudge, so
+    tiny list icons keep the plain logo; everything the shell actually shows at
+    a readable size (taskbar 32/48, Start 96/150) carries the bolt.
+    """
+    if s < 32:
+        return
+    d = ImageDraw.Draw(im)
+    size = max(10, round(s * 0.33))
+    margin = max(1, round(s / 64))
+    x1 = s - margin
+    y1 = s - margin
+    x0 = x1 - size + 1
+    y0 = y1 - size + 1
+
+    d.rectangle([x0, y0, x1, y1], fill=BADGE_BG + (255,))
+    # 1px bevel so the badge separates from the blue tile instead of sinking in.
+    d.rectangle([x0, y0, x1, y1], outline=EDGE_LITE + (255,), width=1)
+
+    rows, cols = len(BOLT_SHAPE), len(BOLT_SHAPE[0])
+    cell = max(1, (size - 2) // (rows + 1))
+    ox = x0 + (size - cols * cell) // 2
+    oy = y0 + (size - rows * cell) // 2
+    for r, row in enumerate(BOLT_SHAPE):
+        for c, v in enumerate(row):
+            if v == '#':
+                d.rectangle([ox + c * cell, oy + r * cell,
+                             ox + c * cell + cell - 1, oy + r * cell + cell - 1],
+                            fill=BOLT + (255,))
+
 
 def draw_logo(s, detail=True):
     im = Image.new('RGBA', (s, s))
@@ -93,6 +142,7 @@ def draw_logo(s, detail=True):
                 if v == '1':
                     x, y = ox+c*cell, oy+r*cell
                     d.rectangle([x, y, x+cell-1, y+cell-1], fill=LETTER+(255,))
+    draw_badge(im, s)
     return im
 
 def make_ico(images, path):

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HPCL Microsoft Store package manifest (template).
+
+  Do not edit the placeholders by hand for a real submission: make-msix.ps1 fills
+  them from Partner Center > Product identity, because Identity/Name, Identity/Publisher
+  and PublisherDisplayName must match the reserved product exactly, otherwise the
+  upload is rejected during validation.
+
+  Placeholders:
+    __IDENTITY_NAME__         e.g. 12345KJLLin.HPCL
+    __PUBLISHER__             e.g. CN=8B1F2C3D-....
+    __PUBLISHER_DISPLAY_NAME__ e.g. KJLLin
+    __DISPLAY_NAME__          e.g. HPCL
+    __DESCRIPTION__           short store description
+    __VERSION__               4-part version, e.g. 3.17.1.0
+-->
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    IgnorableNamespaces="uap rescap">
+
+  <Identity
+      Name="__IDENTITY_NAME__"
+      Publisher="__PUBLISHER__"
+      Version="__VERSION__"
+      ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>__DISPLAY_NAME__</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>__DESCRIPTION__</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 1809 is the oldest release the Store still accepts new packages for. -->
+    <TargetDeviceFamily
+        Name="Windows.Desktop"
+        MinVersion="10.0.17763.0"
+        MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="zh-CN" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <!--
+      The launcher is a plain Win32 process produced by jpackage, so it declares the
+      full-trust entry point instead of a UWP one. Executable is relative to the
+      package root and points at the app-image directory created by make-msix.ps1.
+    -->
+    <Application
+        Id="HPCL"
+        Executable="HPCL\HPCL.exe"
+        EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+          DisplayName="__DISPLAY_NAME__"
+          Description="__DESCRIPTION__"
+          BackgroundColor="transparent"
+          Square150x150Logo="Assets\Square150x150Logo.png"
+          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+            Wide310x150Logo="Assets\Wide310x150Logo.png"
+            Square310x310Logo="Assets\LargeTile.png"
+            Square71x71Logo="Assets\SmallTile.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Required by any packaged desktop app; no other capability is requested. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

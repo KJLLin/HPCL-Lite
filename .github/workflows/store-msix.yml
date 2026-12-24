@@ -1,0 +1,116 @@
+name: Build Microsoft Store package (MSIX)
+
+# Produces a Windows x64 .msix that can be uploaded to Partner Center.
+#
+# Required repository configuration (Settings > Secrets and variables > Actions):
+#   secrets.HPCL_MS_CLIENT_ID  Microsoft Entra public client ID for Minecraft login
+#   vars.STORE_IDENTITY_NAME   Identity/Name from Partner Center, e.g. 12345KJLLin.HPCL
+#   vars.STORE_PUBLISHER       Identity/Publisher from Partner Center, e.g. CN=8b1f...
+#
+# The package is unsigned on purpose: Microsoft re-signs MSIX uploads during
+# certification, so no code-signing certificate is needed for the Store.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Four-part MSIX version (leave empty to derive from the build)'
+        required: false
+        type: string
+  push:
+    tags:
+      - 'store-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 with JavaFX
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+          java-package: jdk+fx
+          architecture: x64
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --upgrade pillow
+
+      - name: Resolve MSIX version
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $version = $env:INPUT_VERSION
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            $root = (Get-Content config/project.properties | Select-String '^versionRoot=').ToString().Split('=')[1].Trim()
+            # MSIX requires four numeric parts and a build number that increases per upload.
+            $build = if ($env:GITHUB_RUN_NUMBER) { [int]$env:GITHUB_RUN_NUMBER } else { 0 }
+            $version = "$root.1.$build"
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            throw "Version '$version' is not a four-part numeric MSIX version."
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "MSIX version: $version"
+
+      - name: Build launcher JAR
+        shell: pwsh
+        env:
+          HPCL_BUILD_MICROSOFT_CLIENT_ID: ${{ secrets.HPCL_MS_CLIENT_ID }}
+        run: ./gradlew.bat :HMCL:shadowJar --no-daemon
+
+      - name: Build MSIX
+        shell: pwsh
+        env:
+          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          DEFAULT_IDENTITY_NAME: KJLLin.HPCLDev
+          DEFAULT_PUBLISHER: CN=HPCL-Development
+        run: |
+          # Without Partner Center values the build still has to succeed, otherwise the
+          # packaging pipeline cannot be verified before the product name is reserved.
+          $identity = $env:STORE_IDENTITY_NAME
+          $publisher = $env:STORE_PUBLISHER
+          if ([string]::IsNullOrWhiteSpace($identity)) {
+            $identity = $env:DEFAULT_IDENTITY_NAME
+            Write-Warning "STORE_IDENTITY_NAME is not set; building a development package as '$identity'."
+          }
+          if ([string]::IsNullOrWhiteSpace($publisher)) {
+            $publisher = $env:DEFAULT_PUBLISHER
+            Write-Warning "STORE_PUBLISHER is not set; the package is for side-load testing only."
+          }
+          $jar = Get-ChildItem 'HMCL/build/libs/HPCL-*.jar' |
+            Where-Object { $_.Name -notmatch 'sources|javadoc' } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $jar) { throw 'shadowJar output not found.' }
+          Write-Host "Using $($jar.FullName)"
+          ./store/make-msix.ps1 `
+            -JarPath $jar.FullName `
+            -Version '${{ steps.version.outputs.value }}' `
+            -IdentityName $identity `
+            -Publisher $publisher `
+            -PublisherDisplayName 'KJLLin' `
+            -OutputDir 'build/store'
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HPCL-msix-${{ steps.version.outputs.value }}
+          path: build/store/*.msix
+          if-no-files-found: error
+          retention-days: 30

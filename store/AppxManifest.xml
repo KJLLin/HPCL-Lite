@@ -19,7 +19,9 @@
     xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
     xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
     xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-    IgnorableNamespaces="uap rescap">
+    xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+    xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
+    IgnorableNamespaces="uap rescap desktop6 virtualization">
 
   <Identity
       Name="__IDENTITY_NAME__"
@@ -32,6 +34,25 @@
     <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>__DESCRIPTION__</Description>
+
+    <!--
+      Without these, MSIX redirects every AppData write into the package container
+      (%LOCALAPPDATA%\Packages\<PFN>\LocalCache\...), and uninstalling HPCL would take
+      the launcher config, the account database and .minecraft saves with it.
+
+      The desktop6 flags (Windows 10 1903+) switch virtualization off for AppData;
+      the virtualization block narrows it to the three directories HPCL really uses
+      on 21H1+, and older systems fall back to the flags above.
+    -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\HPCL</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\.hpcl</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\.minecraft</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
   </Properties>
 
   <Dependencies>
@@ -75,5 +96,11 @@
   <Capabilities>
     <!-- Required by any packaged desktop app; no other capability is requested. -->
     <rescap:Capability Name="runFullTrust" />
+    <!--
+      Required to keep launcher data and game saves outside the package container so
+      that uninstalling HPCL does not delete them. This is a restricted capability:
+      the submission form asks for a justification, kept in REVIEW-NOTES.md.
+    -->
+    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>

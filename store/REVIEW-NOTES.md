@@ -17,20 +17,25 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - It is not a store, not a subscription service, and not a game itself.
 
 2. How to test WITHOUT a Minecraft account
-   - On first launch the launcher opens its main page directly; no sign-in is required
-     to browse.
-   - Settings > Account (账户) > Add > "Local account" (本地账户) creates an offline
-     profile that is enough to walk through instance management, download pages,
-     theme switching and settings.
-   - Microsoft sign-in only adds online profile/skin features. The OAuth consent screen
-     is hosted by Microsoft (login.microsoftonline.com); review credentials are not
-     needed to verify the app's functionality or compliance.
+   - On first launch the launcher opens its main page directly; browsing instances,
+     the download pages, themes and settings needs no sign-in at all.
+   - Microsoft sign-in is the only account type in this build (offline profiles were
+     removed on purpose). The OAuth consent screen is hosted by Microsoft
+     (login.microsoftonline.com); our code never sees the password.
+   - Starting the game itself requires a Microsoft account that owns Minecraft: Java
+     Edition, so review credentials are not needed to verify UI or compliance.
+   - Reviewers who need to see the launch path can ask us for a test account instead
+     of creating one.
 
 3. Permissions
-   - The package declares only runFullTrust, which every packaged desktop (Win32)
-     application requires. The app requests no camera, microphone, location or
+   - runFullTrust: required by every packaged desktop (Win32) application.
+   - unvirtualizedResources: required so that the launcher config, the account database
+     and .minecraft saves live in the normal %APPDATA% / %LOCALAPPDATA% folders instead
+     of the package container. Without it, uninstalling HPCL would delete the user's
+     saves along with the app. The package requests no camera, microphone, location or
      broadFileSystemAccess capability.
-   - It writes only to %LOCALAPPDATA%\HPCL and to the game directory the user chooses.
+   - Writes are limited to %LOCALAPPDATA%\HPCL, %APPDATA%\.hpcl and the game directory
+     the user picks.
 
 4. Why it does not self-update
    - Store builds disable the in-app update channel entirely. Updates are delivered by
@@ -62,9 +67,10 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 | 审核关注点 | 我们的答复 |
 | --- | --- |
 | 是否分发游戏本体 | 否。启动器只下载 Mojang 官方 CDN 的版本清单与资源，且用的是用户自己的授权 |
-| 是否提供盗版/离线破解 | 否。微软账户走官方 OAuth；本地账户仅用于单机与测试，不提供正版身份 |
+| 是否提供盗版/离线破解 | 否。商店版只保留微软账户登录，离线档案入口已移除；不存在绕过授权的路径 |
 | 为什么要 runFullTrust | 打包的 Win32 桌面应用必需，否则无法启动 jpackage 生成的 exe |
-| 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面并使用本地账户 |
+| 为什么要 unvirtualizedResources | 不申请的话 MSIX 会把写入重定向进包容器，卸载应用会连配置和 `.minecraft` 存档一起删掉 |
+| 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面管理已有实例 |
 | 会不会自己更新 | 不会。`HPCLUpdateManager` 在商店构建中被 `Metadata.STORE_MODE` 短路 |
 | 商标合规 | 产品名不含商标；描述含 Mojang 要求的固定声明；无官方素材 |
 | 开源合规 | GPLv3，源码公开，许可证随包 |

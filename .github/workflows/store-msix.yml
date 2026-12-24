@@ -65,12 +65,20 @@ jobs:
             throw "Version '$version' is not a four-part numeric MSIX version."
           }
           "value=$version" >> $env:GITHUB_OUTPUT
+          $parts = $version.Split('.')
+          "root=$($parts[0]).$($parts[1]).$($parts[2])" >> $env:GITHUB_OUTPUT
+          "build=$($parts[3])" >> $env:GITHUB_OUTPUT
           Write-Host "MSIX version: $version"
 
       - name: Build launcher JAR
         shell: pwsh
         env:
           HPCL_BUILD_MICROSOFT_CLIENT_ID: ${{ secrets.HPCL_MS_CLIENT_ID }}
+          # Keep the version inside the JAR identical to the package version: About and
+          # the hub page must not read 3.17.dev-1a2b3c while the Store lists 3.17.1.9.
+          VERSION_ROOT: ${{ steps.version.outputs.root }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+          VERSION_TYPE: stable
         run: ./gradlew.bat :HMCL:shadowJar --no-daemon
 
       - name: Build MSIX

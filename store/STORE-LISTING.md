@@ -115,7 +115,7 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 
 | 字段 | 内容 |
 | --- | --- |
-| 隐私政策 URL | `https://github.com/KJLLin/HPCL-Launcher/blob/main/store/PRIVACY.md`（建议改用 GitHub Pages 固定域名） |
+| 隐私政策 URL | `https://github.com/KJLLin/HPCL-Lite/blob/main/store/PRIVACY.md`（与 App 内“关于 → 隐私政策”入口一致；GitHub 公开页面，无需登录） |
 | 支持联系人 | `https://github.com/KJLLin/HPCL-Launcher/issues` |
 | 网站 | `https://github.com/KJLLin/HPCL-Launcher` |
 | 版权与商标 | `Copyright (C) 2026 KJLLin and contributors. Minecraft is a trademark of Mojang Studios. HPCL is not an official Minecraft product.` |

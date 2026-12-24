@@ -203,7 +203,7 @@ Write-Step "Generating tile assets"
 $python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
 if (-not $python) { throw 'Python is required to render tile assets (pip install pillow).' }
-& $python.Source (Join-Path $storeDir 'make_assets.py') --logo $logoSource --out (Join-Path $layoutDir 'Assets')
+& $python.Source (Join-Path $storeDir 'make_assets.py') --logo $logoSource --logo-script (Join-Path $repoRoot 'config/launcher/gen_logo.py') --out (Join-Path $layoutDir 'Assets')
 if ($LASTEXITCODE -ne 0) { throw "Asset generation failed with exit code $LASTEXITCODE" }
 
 Write-Step "Assembling package layout"

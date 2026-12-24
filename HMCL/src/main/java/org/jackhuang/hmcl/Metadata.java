@@ -54,16 +54,25 @@ public final class Metadata {
     /// HPCL's own source repository and release page (shown on the About pages).
     public static final String REPOSITORY_URL = "https://github.com/KJLLin/HPCL-Launcher";
     public static final String REPOSITORY_RELEASES_URL = REPOSITORY_URL + "/releases";
+    /// Support channel for both builds. Previously this pointed at the upstream
+    /// help page, which sends HPCL users to a project that cannot answer for it.
+    public static final String ISSUES_URL = REPOSITORY_URL + "/issues";
 
     public static final String PUBLISH_URL = "https://hmcl.huangyuhui.net";
     public static final String DOWNLOAD_URL = PUBLISH_URL + "/download";
     public static final String HMCL_UPDATE_URL = System.getProperty("hmcl.update_source.override", PUBLISH_URL + "/api/update_link");
-    public static final String MANUAL_UPDATE_URL = "https://github.com/HMCL-dev/HMCL/releases";
+    public static final String MANUAL_UPDATE_URL = REPOSITORY_RELEASES_URL;
 
     public static final String DOCS_URL = "https://docs.hmcl.net";
-    public static final String CONTACT_URL = DOCS_URL + "/help.html";
-    public static final String CHANGELOG_URL = DOCS_URL + "/changelog/";
-    public static final String EULA_URL = DOCS_URL + "/eula/hmcl.html";
+    /// Crash windows and the feedback entry point must reach HPCL, not HMCL.
+    public static final String CONTACT_URL = ISSUES_URL;
+    public static final String CHANGELOG_URL = REPOSITORY_RELEASES_URL;
+    /// License text of this project. The upstream page described HMCL's own EULA,
+    /// which does not govern a fork's distribution.
+    public static final String EULA_URL = REPOSITORY_URL + "/blob/main/LICENSE";
+    /// Required by the Store listing; kept in the repository next to the packaging kit.
+    /// It lives in the Lite repository, which is the one that ships the Store package.
+    public static final String PRIVACY_URL = "https://github.com/KJLLin/HPCL-Lite/blob/main/store/PRIVACY.md";
     public static final String GROUPS_URL = "https://www.bilibili.com/opus/905435541874409529";
 
     public static final String BUILD_CHANNEL = JarUtils.getAttribute("hmcl.version.type", "nightly");

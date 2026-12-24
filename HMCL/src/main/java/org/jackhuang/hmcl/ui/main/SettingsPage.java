@@ -209,7 +209,11 @@ public final class SettingsPage extends ScrollPane {
                     updatePaneList.getContent().add(checkNow);
                 }
 
-                rootPane.getChildren().addAll(ComponentList.createComponentListTitle(i18n("update")), updatePaneList);
+                // A Store package has no update switch to offer: every control in this
+                // group would either do nothing or promise an update that never comes.
+                if (!Metadata.STORE_MODE) {
+                    rootPane.getChildren().addAll(ComponentList.createComponentListTitle(i18n("update")), updatePaneList);
+                }
             }
 
             {

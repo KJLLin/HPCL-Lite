@@ -642,7 +642,10 @@ public final class Controllers {
         // stable channel, every preview build -> beta). An update must never
         // touch an existing installation's switch or channel, otherwise a hot
         // update would silently reset the user's own choice.
-        if (SettingsManager.userState().autoUpdatePromptVersionProperty().get() < 3) {
+        // Store builds are updated by Microsoft Store: asking whether to check a GitHub
+        // release channel would promise something this package cannot do.
+        if (!Metadata.STORE_MODE
+                && SettingsManager.userState().autoUpdatePromptVersionProperty().get() < 3) {
             int previousPrompt = SettingsManager.userState().autoUpdatePromptVersionProperty().get();
             if (previousPrompt == 0 && !settings().autoUpdateCheckEnabledProperty().get()) {
                 AutoUpdateChannel channel = AutoUpdateChannel.forCurrentBuild();

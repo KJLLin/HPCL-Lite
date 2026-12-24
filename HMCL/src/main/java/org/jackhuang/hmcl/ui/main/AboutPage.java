@@ -88,25 +88,38 @@ public final class AboutPage extends SpinnerPane {
             releases.setTitle(i18n("about.hpcl.download_site"));
             releases.setSubtitle(Metadata.REPOSITORY_RELEASES_URL);
 
-            var channel = new LineButton();
-            channel.setLargeTitle(true);
-            channel.setTitle(i18n("update.auto_channel"));
-            var selected = org.jackhuang.hmcl.setting.SettingsManager.settings()
-                    .autoUpdateChannelProperty().get();
-            String channelId = selected == null
-                    ? org.jackhuang.hmcl.setting.AutoUpdateChannel.DEFAULT.getId()
-                    : selected.getId();
-            channel.setSubtitle(i18n("update.auto_channel." + channelId)
-                    + " · " + i18n("update.auto_channel.subtitle"));
+            if (Metadata.STORE_MODE) {
+                // A Store package cannot install updates by itself, so a channel picker
+                // and a "check now" button would be dead controls. Point at the Store.
+                var store = new LineButton();
+                store.setLargeTitle(true);
+                store.setTitle(i18n("about.hpcl.store_update"));
+                store.setSubtitle(i18n("about.hpcl.store_update.statement"));
+                store.setTrailingIcon(SVG.OPEN_IN_NEW);
+                store.setOnAction(event -> FXUtils.openLink(
+                        "ms-windows-store://pdp/?ProductId=9P2JJV11G0TD"));
+                hpcl.getContent().setAll(launcher, build, repository, releases, store);
+            } else {
+                var channel = new LineButton();
+                channel.setLargeTitle(true);
+                channel.setTitle(i18n("update.auto_channel"));
+                var selected = org.jackhuang.hmcl.setting.SettingsManager.settings()
+                        .autoUpdateChannelProperty().get();
+                String channelId = selected == null
+                        ? org.jackhuang.hmcl.setting.AutoUpdateChannel.DEFAULT.getId()
+                        : selected.getId();
+                channel.setSubtitle(i18n("update.auto_channel." + channelId)
+                        + " · " + i18n("update.auto_channel.subtitle"));
 
-            var check = new LineButton();
-            check.setLargeTitle(true);
-            check.setTitle(i18n("update.check_now"));
-            check.setSubtitle(i18n("update.check_now.subtitle"));
-            check.setTrailingIcon(SVG.REFRESH);
-            check.setOnAction(event -> HPCLUpdateManager.checkNow(true));
+                var check = new LineButton();
+                check.setLargeTitle(true);
+                check.setTitle(i18n("update.check_now"));
+                check.setSubtitle(i18n("update.check_now.subtitle"));
+                check.setTrailingIcon(SVG.REFRESH);
+                check.setOnAction(event -> HPCLUpdateManager.checkNow(true));
 
-            hpcl.getContent().setAll(launcher, build, repository, releases, channel, check);
+                hpcl.getContent().setAll(launcher, build, repository, releases, channel, check);
+            }
         }
 
         ComponentList credentials = new ComponentList();
@@ -159,22 +172,43 @@ public final class AboutPage extends SpinnerPane {
             claim.setTitle(i18n("about.claim"));
             claim.setSubtitle(i18n("about.claim.statement"));
 
-            var openSource = LineButton.createExternalLinkButton("https://github.com/HMCL-dev/HMCL");
+            var openSource = LineButton.createExternalLinkButton(Metadata.REPOSITORY_URL);
             openSource.setLargeTitle(true);
             openSource.setTitle(i18n("about.open_source"));
             openSource.setSubtitle(i18n("about.open_source.statement"));
 
+            // Store listings must expose a privacy policy; the plain "download it
+            // from GitHub" build has no such requirement, so this row is Store-only.
+            var privacy = LineButton.createExternalLinkButton(Metadata.PRIVACY_URL);
+            privacy.setLargeTitle(true);
+            privacy.setTitle(i18n("about.privacy"));
+            privacy.setSubtitle(i18n("about.privacy.statement"));
+
             legal.getContent().setAll(copyright, claim, openSource);
+            if (Metadata.STORE_MODE) {
+                legal.getContent().add(privacy);
+            }
         }
 
         // HPCL: the upstream "thanks to" contributor roster is intentionally
         // omitted. The dependency licences and legal notices below are kept,
         // since GPLv3 and the bundled third-party licences require them.
-        content.getChildren().setAll(
-                ComponentList.createComponentListTitle(i18n("about.hpcl.section")),
-                hpcl,
-                ComponentList.createComponentListTitle(i18n("hpcl.credentials.title")),
-                credentials,
+        //
+        // The credential card reports build-time configuration (Microsoft client ID,
+        // CurseForge key). In a Store package both are baked in, so the card would
+        // only ever show a green tick - or a red cross that means nothing to a user.
+        if (!Metadata.STORE_MODE) {
+            content.getChildren().setAll(
+                    ComponentList.createComponentListTitle(i18n("about.hpcl.section")),
+                    hpcl,
+                    ComponentList.createComponentListTitle(i18n("hpcl.credentials.title")),
+                    credentials);
+        } else {
+            content.getChildren().setAll(
+                    ComponentList.createComponentListTitle(i18n("about.hpcl.section")),
+                    hpcl);
+        }
+        content.getChildren().addAll(
                 ComponentList.createComponentListTitle(i18n("about.upstream.section")),
                 upstream,
                 ComponentList.createComponentListTitle(i18n("about.dependency")),

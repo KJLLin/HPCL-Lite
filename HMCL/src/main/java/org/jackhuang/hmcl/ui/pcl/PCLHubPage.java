@@ -325,14 +325,20 @@ public final class PCLHubPage extends BorderPane implements DecoratorPage {
         out.add(card(I18n.i18n("about.hpcl.section"),
                 identity,
                 statRow("当前版本", Metadata.VERSION),
-                statRow("构建通道", Metadata.BUILD_CHANNEL),
-                statRow(I18n.i18n("update.auto_channel"), channelName),
+                statRow("构建通道", Metadata.STORE_MODE ? "release" : Metadata.BUILD_CHANNEL),
+                // Store builds are not distributed through the GitHub channel, and the
+                // self-update link below would contradict the package identity.
+                Metadata.STORE_MODE
+                        ? statRow("分发渠道", "Microsoft Store")
+                        : statRow(I18n.i18n("update.auto_channel"), channelName),
                 statRow("上游基线", Metadata.UPSTREAM_NAME + " " + Metadata.UPSTREAM_VERSION),
                 link(I18n.i18n("hpcl.about.repository"), Metadata.REPOSITORY_URL),
                 link(I18n.i18n("about.hpcl.download_site"), Metadata.REPOSITORY_RELEASES_URL),
                 link("开源许可 · GPLv3", Metadata.EULA_URL),
-                actionLink(I18n.i18n("update.check_now"), () ->
-                        org.jackhuang.hmcl.upgrade.HPCLUpdateManager.checkNow(true))));
+                Metadata.STORE_MODE
+                        ? text(I18n.i18n("about.hpcl.store_update.statement"), "hpcl-hub-muted")
+                        : actionLink(I18n.i18n("update.check_now"), () ->
+                                org.jackhuang.hmcl.upgrade.HPCLUpdateManager.checkNow(true))));
 
         // GPLv3 attribution gets its own card, separate from the HPCL card.
         out.add(card(I18n.i18n("about.upstream.section"),
@@ -342,7 +348,11 @@ public final class PCLHubPage extends BorderPane implements DecoratorPage {
                 text(I18n.i18n("about.hpcl.upstream.pcl") + "\n"
                         + I18n.i18n("about.hpcl.upstream.pcl.statement"), "hpcl-hub-muted")));
 
-        buildCredentials(out);
+        // Build-time credential state is maintainer information; a Store package
+        // always has both baked in, so showing it there would only confuse.
+        if (!Metadata.STORE_MODE) {
+            buildCredentials(out);
+        }
         out.add(card("致谢",
                 text("感谢 HMCL 与 PCL 开源社区提供的实现参考。本启动器仅复用其设计参数，代码为独立实现。", "hpcl-hub-text"),
                 link("HMCL 项目主页", Metadata.PUBLISH_URL),

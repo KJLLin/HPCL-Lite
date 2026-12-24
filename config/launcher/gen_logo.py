@@ -55,7 +55,7 @@ def draw_badge(im, s):
     if s < 32:
         return
     d = ImageDraw.Draw(im)
-    size = max(10, round(s * 0.33))
+    size = max(10, round(s * 0.28))
     margin = max(1, round(s / 64))
     x1 = s - margin
     y1 = s - margin
@@ -121,11 +121,20 @@ def draw_logo(s, detail=True):
                 d.point((cx, cy+sy*i), fill=CORNER+(255,))
 
     # --- 2x2 letters ---
-    cell = max(1, s // 16)                  # one font pixel
+    # Large icons shrink the block and nudge it up-left so the Lite bolt in the
+    # lower-right corner sits on empty tile instead of clipping the "L" foot.
+    # Small sizes keep the original proportions: the badge is hidden there and
+    # every pixel of the tile is needed for legibility.
+    if s >= 64:
+        cell = max(1, s // 19)
+        shift = round(s * 0.10)
+    else:
+        cell = max(1, s // 16)
+        shift = 0
     lw = 5 * cell
     gap = max(2, 2 * cell)
     total = 2 * lw + gap
-    off = (s - total) // 2
+    off = (s - total) // 2 - shift
     shadow = max(1, cell // 2) if detail else 0
     pos = {'H': (off, off), 'P': (off + lw + gap, off),
            'C': (off, off + lw + gap), 'L': (off + lw + gap, off + lw + gap)}

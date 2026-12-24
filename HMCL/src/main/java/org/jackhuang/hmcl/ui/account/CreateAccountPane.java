@@ -34,6 +34,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.layout.*;
 import org.glavo.uuid.UUIDs;
+import org.jackhuang.hmcl.Metadata;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.AccountFactory;
 import org.jackhuang.hmcl.auth.CharacterSelector;
@@ -97,7 +98,9 @@ public class CreateAccountPane extends JFXDialogLayout implements DialogAware {
 
     public CreateAccountPane(AccountFactory<?> factory) {
         if (factory == null) {
-            if (AccountListPage.RESTRICTED.get()) {
+            if (Metadata.STORE_MODE || AccountListPage.RESTRICTED.get()) {
+                // A Store package offers exactly one way in; leaving the method
+                // switcher reachable would expose the offline creator again.
                 showMethodSwitcher = false;
                 factory = Accounts.FACTORY_MICROSOFT;
             } else {

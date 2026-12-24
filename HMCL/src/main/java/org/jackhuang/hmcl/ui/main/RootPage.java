@@ -184,18 +184,26 @@ public class RootPage extends DecoratorAnimatedPage implements DecoratorPage {
                         return;
                     }
                 }
-                Controllers.dialog(new org.jackhuang.hmcl.ui.account.CreateAccountPane(Accounts.FACTORY_OFFLINE));
+                // Store builds cannot create an offline profile; the chip itself is
+                // not shown there either, this is just a guard for stale callbacks.
+                if (!Metadata.STORE_MODE)
+                    Controllers.dialog(new org.jackhuang.hmcl.ui.account.CreateAccountPane(Accounts.FACTORY_OFFLINE));
             };
 
             boolean isMicrosoft = Accounts.getSelectedAccount()
                     instanceof org.jackhuang.hmcl.auth.microsoft.MicrosoftAccount;
             HBox originalBadge = PCLTheme.createTypeBadge(
                     i18n("hpcl.account.original"), null, isMicrosoft, selectOriginal);
-            HBox offlineBadge = PCLTheme.createTypeBadge(
-                    i18n("hpcl.account.offline"), null, !isMicrosoft, selectOffline);
+            // Store builds only ever have Microsoft accounts, so the second chip is
+            // not built at all; the listener below skips it when null.
+            final HBox offlineBadge = Metadata.STORE_MODE
+                    ? null
+                    : PCLTheme.createTypeBadge(i18n("hpcl.account.offline"), null, !isMicrosoft, selectOffline);
             HBox typeRow = new HBox(10);
             typeRow.setAlignment(Pos.CENTER);
-            typeRow.getChildren().setAll(originalBadge, offlineBadge);
+            typeRow.getChildren().setAll(offlineBadge == null
+                    ? List.of(originalBadge)
+                    : List.of(originalBadge, offlineBadge));
 
             Label accountName = new Label();
             accountName.getStyleClass().add("hpcl-account-name");
@@ -209,8 +217,11 @@ public class RootPage extends DecoratorAnimatedPage implements DecoratorPage {
             loginButton.setMaxWidth(Double.MAX_VALUE);
             loginButton.setOnAction(e -> {
                 if (Accounts.getAccounts().isEmpty()) {
-                    Controllers.dialog(new org.jackhuang.hmcl.ui.account.CreateAccountPane(
-                            Accounts.FACTORY_OFFLINE));
+                    // An empty account list used to open the offline creator directly,
+                    // which in a Store build would be the one-click bypass.
+                    Controllers.dialog(Metadata.STORE_MODE
+                            ? new org.jackhuang.hmcl.ui.account.MicrosoftAccountLoginPane()
+                            : new org.jackhuang.hmcl.ui.account.CreateAccountPane(Accounts.FACTORY_OFFLINE));
                 } else {
                     org.jackhuang.hmcl.ui.pcl.PCLAccountSwitcher.show(loginButton);
                 }
@@ -220,7 +231,8 @@ public class RootPage extends DecoratorAnimatedPage implements DecoratorPage {
                 boolean ms = account instanceof org.jackhuang.hmcl.auth.microsoft.MicrosoftAccount;
                 // PCL `RadioLoginType_Change`: chips follow the active account.
                 PCLTheme.setTypeBadgeActive(originalBadge, ms);
-                PCLTheme.setTypeBadgeActive(offlineBadge, !ms);
+                if (offlineBadge != null)
+                    PCLTheme.setTypeBadgeActive(offlineBadge, !ms);
                 if (account == null) {
                     accountName.setText(i18n("account.missing"));
                     accountType.setText(i18n("account.missing.add"));

@@ -39,6 +39,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import org.jackhuang.hmcl.Metadata;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.authlibinjector.AuthlibInjectorServer;
 import org.jackhuang.hmcl.setting.Accounts;
@@ -211,7 +212,12 @@ public final class AccountListPage extends DecoratorAnimatedPage implements Deco
                     Bindings.bindContent(boxAuthServers.getChildren(), authServerItems);
 
                     ClassTitle title = new ClassTitle(i18n("account.create").toUpperCase(Locale.ROOT));
-                    if (RESTRICTED.get()) {
+                    if (Metadata.STORE_MODE) {
+                        // Offline profiles would launch Minecraft without an entitlement,
+                        // which the Store listing rules out. Authlib-injector servers stay:
+                        // they are a separate feature and are not offline mode.
+                        boxMethods.getChildren().setAll(title, microsoftItem, boxAuthServers);
+                    } else if (RESTRICTED.get()) {
                         VBox wrapper = new VBox(offlineItem, boxAuthServers);
                         wrapper.setPadding(Insets.EMPTY);
                         FXUtils.installFastTooltip(wrapper, i18n("account.login.restricted"));

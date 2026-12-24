@@ -37,7 +37,7 @@ public final class Metadata {
     /// Short product name shown in the UI and in file names.
     public static final String NAME = "HPCL";
     /// Full product name shown in the window title and the About page.
-    public static final String FULL_NAME = "HPCL Launcher";
+    public static final String FULL_NAME = "HPCL-Lite Launcher";
     /// The upstream project this launcher is derived from (GPLv3 attribution).
     public static final String UPSTREAM_NAME = "Hello Minecraft! Launcher";
     /// The upstream release this fork is based on.

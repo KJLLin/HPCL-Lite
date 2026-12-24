@@ -36,6 +36,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
+import org.jackhuang.hmcl.Metadata;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.microsoft.MicrosoftAccount;
 import org.jackhuang.hmcl.game.TexturesLoader;
@@ -107,12 +108,16 @@ public final class PCLAccountSwitcher extends VBox {
 
         VBox actions = new VBox(3);
         actions.getChildren().setAll(
-                createAction(i18n("hpcl.account.switch.add_offline"), () ->
-                        Controllers.dialog(new CreateAccountPane(Accounts.FACTORY_OFFLINE))),
                 createAction(i18n("hpcl.account.switch.microsoft"), () ->
                         Controllers.dialog(new MicrosoftAccountLoginPane())),
                 createAction(i18n("hpcl.account.switch.manage"), () ->
                         Controllers.navigate(Controllers.getAccountListPage())));
+        // Store builds sign in with a Microsoft account only: an offline profile
+        // would launch Minecraft without an entitlement, which the listing rules out.
+        if (!Metadata.STORE_MODE) {
+            actions.getChildren().add(0, createAction(i18n("hpcl.account.switch.add_offline"), () ->
+                    Controllers.dialog(new CreateAccountPane(Accounts.FACTORY_OFFLINE))));
+        }
 
         getChildren().setAll(title, list, separator, actions);
 

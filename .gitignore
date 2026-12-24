@@ -76,3 +76,7 @@ language-subtag-registry
 /.gradle-*/
 
 !HMCL/src/main/resources/assets/instance-bootstrap.exe
+
+# Python bytecode from the asset/logo scripts
+__pycache__/
+*.pyc

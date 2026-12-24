@@ -43,18 +43,28 @@ FONT = {
     'P': ["11110", "10001", "11110", "10000", "10000"],
     'C': ["01111", "10000", "10000", "10000", "01111"],
     'L': ["10000", "10000", "10000", "10000", "11111"],
+    # only used by the wide tile wordmark
+    'I': ["11111", "00100", "00100", "00100", "11111"],
+    'T': ["11111", "00100", "00100", "00100", "00100"],
+    'E': ["11111", "10000", "11110", "10000", "11111"],
 }
 
 def draw_badge(im, s):
     """Draw the Lite bolt badge in the lower-right corner.
 
-    Below 32px the badge would eat the letter block and turn into a smudge, so
-    tiny list icons keep the plain logo; everything the shell actually shows at
-    a readable size (taskbar 32/48, Start 96/150) carries the bolt.
+    From 32px up the badge keeps its dark plate, bevel and pixel bolt. Below that
+    the plate alone would swallow the bolt and the whole corner smears into a
+    blob, so the mark degrades to a plain yellow stamp: still enough to say
+    "not the plain build" in a 16px taskbar icon, and it never eats a letter.
     """
-    if s < 32:
-        return
     d = ImageDraw.Draw(im)
+    if s < 32:
+        size = 2 if s < 20 else (3 if s < 24 else 4)
+        margin = 1
+        x1 = s - margin
+        y1 = s - margin
+        d.rectangle([x1 - size + 1, y1 - size + 1, x1, y1], fill=BOLT + (255,))
+        return
     size = max(9, round(s * 0.24))
     margin = max(1, round(s / 64))
     x1 = s - margin
@@ -147,6 +157,93 @@ def draw_logo(s, detail=True):
                     d.rectangle([x, y, x+cell-1, y+cell-1], fill=LETTER+(255,))
     draw_badge(im, s)
     return im
+
+def _fill_gradient(d, w, h):
+    """Vertical PCL-blue gradient with the same stops as the square icons."""
+    for y in range(h):
+        t = y / max(1, h - 1)
+        if t < 0.5:
+            f = t / 0.5
+            c = tuple(int(BLUE_TOP[i] + (BLUE_MID[i] - BLUE_TOP[i]) * f) for i in range(3))
+        else:
+            f = (t - 0.5) / 0.5
+            c = tuple(int(BLUE_MID[i] + (BLUE_BOT[i] - BLUE_MID[i]) * f) for i in range(3))
+        d.line([(0, y), (w, y)], fill=c + (255,))
+
+
+def _draw_frame(d, w, h):
+    """Bevel + light edge, scaled by height so wide tiles match the square ones."""
+    b = max(1, round(h * 3 / 64))
+    d.rectangle([0, 0, w - 1, b - 1], fill=EDGE_DARK + (255,))
+    d.rectangle([0, 0, b - 1, h - 1], fill=EDGE_DARK + (255,))
+    d.rectangle([0, h - b, w - 1, h - 1], fill=EDGE_DARK + (255,))
+    d.rectangle([w - b, 0, w - 1, h - 1], fill=EDGE_DARK + (255,))
+    hl = max(1, round(h * 2 / 64))
+    d.rectangle([0, 0, w - b - 1, hl - 1], fill=EDGE_LITE + (255,))
+    d.rectangle([0, 0, hl - 1, h - b - 1], fill=EDGE_LITE + (255,))
+
+
+def _draw_block(d, x0, y0, cell):
+    """The 2x2 HPCL block at (x0, y0); returns the block's side length."""
+    lw = 5 * cell
+    gap = max(2, 2 * cell)
+    total = 2 * lw + gap
+    shadow = max(1, cell // 2)
+    pos = {'H': (x0, y0), 'P': (x0 + lw + gap, y0),
+           'C': (x0, y0 + lw + gap), 'L': (x0 + lw + gap, y0 + lw + gap)}
+    for ch, (ox, oy) in pos.items():
+        rows = FONT[ch]
+        for r, row in enumerate(rows):
+            for c, v in enumerate(row):
+                if v == '1':
+                    x, y = ox + c * cell + shadow, oy + r * cell + shadow
+                    d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=LETTER_SHA + (255,))
+        for r, row in enumerate(rows):
+            for c, v in enumerate(row):
+                if v == '1':
+                    x, y = ox + c * cell, oy + r * cell
+                    d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=LETTER + (255,))
+    return total
+
+
+def _draw_word(d, text, x0, y0, cell, color):
+    lw = 5 * cell
+    gap = cell
+    for i, ch in enumerate(text):
+        ox = x0 + i * (lw + gap)
+        for r, row in enumerate(FONT[ch]):
+            for c, v in enumerate(row):
+                if v == '1':
+                    d.rectangle([ox + c * cell, y0 + r * cell,
+                                 ox + c * cell + cell - 1, y0 + r * cell + cell - 1],
+                                fill=color)
+
+
+def draw_wide(w=310, h=150):
+    """Wide tile: the HPCL block on the left, the "LITE" wordmark on the right.
+
+    Centring the square icon in a 310x150 canvas left two dead blue margins and
+    read as "a square dropped into a banner". Splitting the width between the
+    mark and the wordmark uses the surface the way the Store shows wide tiles.
+    """
+    im = Image.new('RGBA', (w, h))
+    d = ImageDraw.Draw(im)
+    _fill_gradient(d, w, h)
+    _draw_frame(d, w, h)
+
+    cell = max(3, round(h * 0.06))            # 150px -> 9px cells
+    block_side = 10 * cell + max(2, 2 * cell)
+    word_cell = max(2, round(h * 0.033))      # 150px -> 5px cells, 25px tall
+    word_h = 5 * word_cell
+    word_w = 4 * (5 * word_cell + word_cell) - word_cell
+    gap = max(8, round(h * 0.23))
+
+    # Centre the whole lockup so the same routine also works for the 620x300 splash.
+    x0 = max(12, (w - (block_side + gap + word_w)) // 2)
+    _draw_block(d, x0, (h - block_side) // 2, cell)
+    _draw_word(d, "LITE", x0 + block_side + gap, (h - word_h) // 2, word_cell, BOLT + (255,))
+    return im
+
 
 def make_ico(images, path):
     """PNG-compressed ICO with one crisp frame per size (no resampling)."""

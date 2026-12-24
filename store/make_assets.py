@@ -35,8 +35,8 @@ REQUIRED_TILES: tuple[tuple[str, int, int], ...] = (
 SCALED_LOGOS: tuple[int, ...] = (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256)
 
 
-def load_per_size_renderer(script: Path):
-    """Import gen_logo.py so square tiles are drawn at their real size.
+def load_renderers(script: Path):
+    """Import gen_logo.py so tiles are drawn at their real size.
 
     Downscaling the 512px artwork loses the Lite bolt badge on 44x44: antialiasing
     averages the 4px bolt into the dark badge background and the icon stops
@@ -44,13 +44,13 @@ def load_per_size_renderer(script: Path):
     gen_logo.py already draws every size from scratch, so reuse it.
     """
     if not script.is_file():
-        return None
+        return None, None
     spec = importlib.util.spec_from_file_location("hpcl_gen_logo", script)
     if spec is None or spec.loader is None:
-        return None
+        return None, None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return getattr(module, "draw_logo", None)
+    return getattr(module, "draw_logo", None), getattr(module, "draw_wide", None)
 
 
 def render(source: Image.Image, width: int, height: int, background: tuple[int, int, int, int] | None) -> Image.Image:
@@ -99,7 +99,7 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     source = Image.open(args.logo).convert("RGBA")
-    draw_logo = load_per_size_renderer(args.logo_script) if args.logo_script else None
+    draw_logo, draw_wide = load_renderers(args.logo_script) if args.logo_script else (None, None)
 
     for name, width, height in REQUIRED_TILES:
         if width == height and draw_logo is not None:
@@ -108,8 +108,11 @@ def main() -> int:
             tile = draw_logo(width, detail=width >= 24).convert("RGBA")
         elif width == height:
             tile = render(source, width, height, background)
+        elif draw_wide is not None:
+            # Wide surfaces get their own lockup (block + wordmark); the old
+            # "square centred in a banner" left two dead margins.
+            tile = draw_wide(width, height).convert("RGBA")
         else:
-            # Wide surfaces keep the scaled artwork, centred on a flat brand fill.
             bg = background or (19, 112, 243, 255)
             tile = Image.new("RGBA", (width, height), bg)
             art = source.copy()

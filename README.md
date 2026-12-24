@@ -1,120 +1,60 @@
 <p align="center">
-  <img src="config/launcher/hpcl-logo-96.png" width="80" height="80" alt="HPCL">
+  <img src="config/launcher/hpcl-logo-96.png" width="80" height="80" alt="HPCL Lite">
 </p>
 
-<h1 align="center">HPCL Launcher</h1>
+<h1 align="center">HPCL 极速版</h1>
 
 <p align="center">
-  <a href="https://github.com/KJLLin/HPCL-Launcher/releases">下载与更新说明</a> ·
-  <a href="#quick-start">快速开始</a> ·
-  <a href="#credentials">登录与下载源</a> ·
-  <a href="#build">从源码构建</a> ·
+  面向 Microsoft Store 的 HPCL 构建线 · 自带运行时 · 无自更新
+</p>
+
+<p align="center">
+  <a href="https://github.com/KJLLin/HPCL-Launcher#readme">主仓库与完整文档</a> ·
+  <a href="store/README.md">打包与上架流程</a> ·
+  <a href="#下载">下载</a> ·
   <a href="https://github.com/KJLLin/HPCL-Launcher/issues">反馈问题</a>
 </p>
 
-HPCL 是一款独立的 Minecraft: Java Edition 启动器。它基于 [HMCL](https://github.com/HMCL-dev/HMCL) 3.16.4，使用 JavaFX 构建界面，交互设计参考 [PCL2](https://github.com/Meloong-Git/PCL)。由 [KJLLin](https://github.com/KJLLin) 和 [QinYibo2013](https://github.com/QinYibo2013) 共同开发。
+本仓库是 [HPCL](https://github.com/KJLLin/HPCL-Launcher) 的**商店构建线**。启动器功能与主仓库一致，只是为 MSIX 分发做了必要的适配。
 
-> **本仓库是「HPCL 极速版」构建线**　在上游代码基础上增加 Microsoft Store（MSIX）打包：自带 jlink 裁剪运行时（用户不必安装 Java）、可写目录重定向到 `%LOCALAPPDATA%`、关闭应用自更新并交由商店更新。打包与上架流程见 [`store/README.md`](store/README.md)，产物由 [Build Microsoft Store package](.github/workflows/store-msix.yml) 工作流在 `windows-latest` 上生成。
->
-> 上游仓库：[KJLLin/HPCL-Launcher](https://github.com/KJLLin/HPCL-Launcher)。本仓库是从上游 3.17.1.2 的代码快照重建的独立历史（不含上游提交记录），同步上游用：`git fetch https://github.com/KJLLin/HPCL-Launcher.git main && git merge --allow-unrelated-histories FETCH_HEAD`。
+## 和主仓库的区别
 
-> **选择下载版本**　请认准标题中的版本号和代码提交。标有 `Ownership Review` 的独立送审包仅供审核，与本分支的功能和账户规则不同。
-
-<a id="quick-start"></a>
-
-## 快速开始
-
-1. 安装 **Java 17 或更高版本**，推荐使用带 JavaFX 的 Java 21。启动器使用的 Java 和游戏实例需要的 Java 可以不同。
-2. 打开[本仓库的发布页](https://github.com/KJLLin/HPCL-Launcher/releases)，按平台选择一个文件。首次使用建议放在单独的可写目录中，升级前请备份存档。
-3. 打开启动器，在首页选择账户，在「下载」中安装游戏版本和所需的加载器，再回到首页选择实例并点击「开始游戏」。
-
-| 文件 | 适用平台 | 使用方式 |
+| 项目 | 主仓库 | 本仓库 |
 | --- | --- | --- |
-| `HPCL-*.jar` | Windows、macOS、Linux | 在文件所在目录运行 `java -jar "文件名.jar"`，替换为实际文件名 |
-| `HPCL-*.exe` | Windows | 双击启动 |
-| `HPCL-*.sh` | Linux、macOS | 为脚本添加执行权限后运行 |
-| `HPCL-*.deb` | Debian、Ubuntu | 使用系统软件安装器安装 |
+| 运行环境 | 需要 Java 17+ | **自带裁剪运行时，免装 Java** |
+| 工作目录 | 程序所在目录 `.hpcl` | `%LOCALAPPDATA%\HPCL`（MSIX 安装目录只读） |
+| 更新方式 | GitHub Releases 热更新 | **由 Microsoft Store 更新**，应用不自行替换 |
+| 分发格式 | JAR / EXE / DEB | `.msix`（x64） |
+| 图标 | HPCL | HPCL + 右下角**闪电角标** |
 
-**如何核对下载文件？** 将计算结果与同一版本的 `SHA256SUMS.txt` 对照。Windows PowerShell 使用 `Get-FileHash .\文件名.jar -Algorithm SHA256`，macOS 使用 `shasum -a 256 文件名.jar`，Linux 使用 `sha256sum 文件名.jar`。`HPCL-source.dat` 是 tar.gz 格式的源码快照，开发者可用 `tar -xzf HPCL-source.dat` 解压到空目录。
+除以上四点外，代码与主仓库同源。功能说明、账户规则、下载源、常见问题全部以 **[主仓库 README](https://github.com/KJLLin/HPCL-Launcher#readme)** 为准。
 
-## 常用功能
+## 下载
 
-| 想做什么 | 在哪里操作 |
-| --- | --- |
-| 安装游戏和模组 | 在「下载」选择 Minecraft 版本和 Forge、NeoForge、Fabric 等加载器，或搜索模组、整合包和资源包 |
-| 查看下载进度 | 有任务时点击右下角的下载悬浮按钮，查看速度、剩余文件、分项状态或取消任务 |
-| 导出整合包 | 打开「版本管理 → 管理 → 导出整合包」，按向导选择格式和内容 |
-| 制作单文件实例 | 选择「版本管理 → 管理 → 打包为单个文件」，勾选要分享的内容，生成 Windows EXE |
-| 导出含存档的 ZIP | 在单文件打包页勾选「单人游戏存档（导出 ZIP）」，选择一个存档，输出格式会切换为 ZIP |
-| 管理 Java 和外观 | 在设置中管理运行时、主题、启动器字体和日志字体 |
+- **Microsoft Store**：搜索 `HPCL`（[商店链接](https://apps.microsoft.com/detail/9P2JJV11G0TD)，上架后可用）
+- **其他平台**（Windows/macOS/Linux 的 JAR、EXE、DEB）：请到[主仓库发布页](https://github.com/KJLLin/HPCL-Launcher/releases)
 
-单文件打包支持「优先包内 Java」「每次询问」「优先本机 Java」。需要随包提供运行时时，请使用允许再分发且与目标环境兼容的 Windows 便携 Java。**发布前请检查授权和隐私**，尤其是模组、资源包、截图、存档和服务器地址。实例包不授予游戏所有权，也不应包含登录令牌。
+## 构建
 
-## 账户与头像
+商店包由 [`.github/workflows/store-msix.yml`](.github/workflows/store-msix.yml) 在 `windows-latest` 上自动生成，手动触发即可，产物在 Actions 的 Artifacts 里。
 
-从 3.17.1.2 的头像缓存修订版开始，微软账户首次联网加载皮肤后，启动器会按玩家 UUID 记住对应的本地皮肤文件。重启或切换账户时可以直接读取缓存，网络刷新失败时仍显示上次的头像。在线获取新皮肤后，缓存会自动更新。
+本地构建、Partner Center 参数、商店文案与审核说明见 **[`store/README.md`](store/README.md)**。
 
-如果你已下载较早的 3.17.1.2，请从[同一发布页](https://github.com/KJLLin/HPCL-Launcher/releases/tag/v3.17.1.2)重新下载并替换启动器。首次使用请联网等待头像加载完成。
+## 同步上游
 
-- 本地账户和外置认证账户现在可以使用各自的登录流程启动游戏。这些账户不会获得微软正版身份。外置账户依赖所选认证服务，服务器仍可要求正版身份验证。
-- 微软账户仍需完成微软授权和 Minecraft 服务验证。头像缓存仅用于显示，不提供离线登录功能。
-
-<a id="credentials"></a>
-
-## 登录与下载源
-
-微软登录和 CurseForge 是两项独立服务。缺少 CurseForge 配置时仍可使用 Modrinth。
-
-| 功能 | 运行时配置 | 自行构建 |
-| --- | --- | --- |
-| 微软登录 | 环境变量 `HPCL_MICROSOFT_CLIENT_ID` | `HPCL_BUILD_MICROSOFT_CLIENT_ID` 或用 `HPCL_MICROSOFT_CLIENT_ID_FILE` 指向仓库外的文件 |
-| CurseForge | JVM 属性 `hmcl.curseforge.apikey` | `CURSEFORGE_API_KEY`，仅用于获准的构建 |
-
-自建微软登录需要在 [Microsoft Entra](https://entra.microsoft.com/) 注册桌面公共客户端，配置 `http://localhost/auth-response` 回调。如使用设备代码登录，请启用公共客户端流。应用需获准访问 Minecraft Java 服务，详见 [Minecraft Java 应用审核](https://aka.ms/mce-reviewappid)。登录时只在微软官方页面完成授权。CurseForge 的 API 访问请参阅 [开发者控制台](https://console.curseforge.com/)。
-
-客户端 ID 是公开标识，可从构建产物中读取。请勿使用第三方应用标识、添加客户端密钥，或把令牌、密钥和账户文件提交到仓库。**构建时写入的 API Key 同样可以从包中提取**，切勿将包含私人密钥的构建公开分发。
-
-<a id="auto-update"></a>
-
-## 更新来源
-
-[内置更新检查](HMCL/src/main/java/org/jackhuang/hmcl/upgrade/HPCLUpdateManager.java)读取[本仓库的发布页](https://github.com/KJLLin/HPCL-Launcher/releases)。稳定通道排除预发布版，测试通道也会检查预发布版。
-
-<a id="build"></a>
-
-## 从源码构建
-
-使用带 JavaFX 的 JDK 21（例如 Zulu FX 或 Liberica Full）。仓库自带 Gradle Wrapper。Windows 下可将 `./gradlew` 替换为 `.\gradlew.bat`。
+本仓库历史独立重建，与主仓库没有共同祖先，合并时需显式允许无关历史：
 
 ```bash
-git clone https://github.com/KJLLin/HPCL-Launcher.git
-cd HPCL-Launcher
-
-# 只构建可运行的 JAR
-./gradlew :HMCL:shadowJar
-
-# 同时生成 JAR、EXE、SH 和 DEB
-./gradlew :HMCL:makeDeb
-
-# 校验翻译并运行项目构建与测试
-./gradlew :HMCL:checkTranslations build
+git fetch https://github.com/KJLLin/HPCL-Launcher.git main
+git merge --allow-unrelated-histories FETCH_HEAD
 ```
 
-输出目录为 `HMCL/build/libs/`。未设置构建编号时，可通过 `GITHUB_SHA` 传入当前提交的完整哈希，生成带短提交号的开发版。版本前缀见 [config/project.properties](config/project.properties)，打包任务见 [HMCL/build.gradle.kts](HMCL/build.gradle.kts)。
+## 许可与声明
 
-| 目录 | 内容 |
-| --- | --- |
-| [HMCL](HMCL) | 启动器界面、账户管理、下载和导出流程 |
-| [HMCLCore](HMCLCore) | 版本解析、认证、下载与游戏启动逻辑 |
-| [HMCLBoot](HMCLBoot) | 启动引导 |
-| [config/launcher](config/launcher) | 启动器图标与 Windows 启动程序 |
+本项目基于 [HMCL](https://github.com/HMCL-dev/HMCL)，按 **GNU GPL v3.0** 分发，许可证全文见 [LICENSE](LICENSE)。
 
-请及时安装 Java 安全更新。项目内的 [Base64 解码兼容处理](HMCLCore/src/main/java/org/jackhuang/hmcl/util/Base64Utils.java) 不能代替运行时安全补丁。反馈问题时请附启动器版本、系统、Java 版本和复现步骤，并先从日志中移除令牌、邮箱、私人路径和服务器地址。
+HPCL 是非官方社区项目，与 Mojang Studios、Microsoft 无隶属或背书关系，不包含也不分发 Minecraft 游戏本体或任何游戏资源。
 
-## 致谢与许可
+> NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.
 
-感谢 [KJLLin](https://github.com/KJLLin/HPCL-Launcher)、[HMCL 开发团队](https://github.com/HMCL-dev/HMCL)、[PCL2](https://github.com/Meloong-Git/PCL) 及所有贡献者。界面使用 [JavaFX](https://openjfx.io/)、[JFoenix](https://github.com/sshahine/JFoenix) 和 [fxsvgimage](https://github.com/Glavo/fxsvgimage) 等开源项目。
-
-本项目按 [GNU GPL v3.0](LICENSE) 分发。再分发时请保留版权与许可声明，并按许可证提供对应源码。
-
-Minecraft 是 Mojang Studios 的商标。HPCL 是独立社区项目，与 Mojang Studios、Microsoft 无隶属或背书关系，也不代表 HMCL 或 PCL2 官方。请使用合法取得的游戏及资源。
+开发：[KJLLin](https://github.com/KJLLin) 与 [QinYibo2013](https://github.com/QinYibo2013)

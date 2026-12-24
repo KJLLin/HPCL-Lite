@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | Variable | `STORE_IDENTITY_NAME` | `KJLLin.HPCL` |
 | Variable | `STORE_PUBLISHER` | `CN=A6C847FE-BB33-4771-ABA7-5579EFDED0D0` |
-| Secret | `HPCL_MS_CLIENT_ID` | **待配置**（缺失则微软账户登录不可用） |
+| Secret | `HPCL_MS_CLIENT_ID` | 已配置（公共客户端 ID，构建时写入 jar 的 `hmcl.microsoft.auth.id`） |
 
 ## 版本规则
 
@@ -62,4 +62,4 @@ MSIX 版本是四段数字，每次提交必须严格大于上一次，否则 Pa
 4. 在「身份验证」里允许公共客户端流
 5. 复制「应用程序（客户端）ID」，配到仓库 Secret `HPCL_MS_CLIENT_ID`
 
-没配这个值也能打出包、也能上架，但**微软账户登录会失败**，审核员测到核心功能不可用会直接驳回，所以上架前必须配。
+本仓库已于 2026-12-24 配置该 Secret，`assets/hmcl.properties` 中的 `hmcl.microsoft.auth.id` 已随之写入，构建产物无需再改。

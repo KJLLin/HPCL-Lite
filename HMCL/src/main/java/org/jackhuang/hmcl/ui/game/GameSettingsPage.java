@@ -1719,8 +1719,19 @@ public final class GameSettingsPage<S extends GameSettings> extends StackPane
                         i18n("settings.game.isolation.disable.confirm"),
                         i18n("settings.game.isolation"),
                         MessageDialogPane.MessageType.WARNING,
-                        () -> applyInstanceIsolation(instance, false, updating, refresh),
                         () -> {
+                            // The dialog is modal but the page behind it can still switch
+                            // instances. Acting on a stale capture would turn isolation off
+                            // for the instance the user has already left.
+                            if (currentSetting.get() != instance) {
+                                return;
+                            }
+                            applyInstanceIsolation(instance, false, updating, refresh);
+                        },
+                        () -> {
+                            if (currentSetting.get() != instance) {
+                                return;
+                            }
                             updating.value = true;
                             try {
                                 button.setSelected(true);

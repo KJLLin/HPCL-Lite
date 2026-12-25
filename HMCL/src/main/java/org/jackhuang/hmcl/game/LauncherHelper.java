@@ -705,12 +705,15 @@ public final class LauncherHelper {
                                 }
                             }), i18n("download.java"), new TaskCancellationAction(() -> future.completeExceptionally(new CancellationException())));
                 }, () -> {
+                    // Complete first so the launch unwinds, then queue the guidance on the
+                    // next pulse: the failure path navigates back to the version page, and a
+                    // dialog opened before that would be dismissed along with it.
                     future.completeExceptionally(new CancellationException());
 
                     // Declining the automatic download must not be a dead end. Point at
                     // the two distributions worth installing by hand; HPCL picks them up
                     // on the next launch through the ordinary JDK scan.
-                    Controllers.dialog(new MessageDialogPane.Builder(
+                    javafx.application.Platform.runLater(() -> Controllers.dialog(new MessageDialogPane.Builder(
                             i18n("launch.advice.manual_java_install", javaVersion.majorVersion()),
                             i18n("download.java"),
                             MessageType.INFO)
@@ -719,7 +722,7 @@ public final class LauncherHelper {
                             .addExtraAction(i18n("launch.advice.manual_java_install.adoptium"),
                                     () -> FXUtils.openLink(Metadata.JAVA_DOWNLOAD_URL_ADOPTIUM))
                             .addCancel(i18n("button.cancel"), null)
-                            .build());
+                            .build()));
                 }).build());
 
         return future;

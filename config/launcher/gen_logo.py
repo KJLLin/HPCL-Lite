@@ -21,6 +21,10 @@ LETTER     = (255, 255, 255)
 LETTER_SHA = (8,  56, 140)
 CORNER     = (176, 218, 255)
 
+# Share of the canvas the 2x2 letter block covers. Windows draws shell icons
+# edge to edge, so a 75% block reads as a small logo floating in a blue tile.
+BLOCK_SHARE = 0.84
+
 # --- Lite badge (this repository only) -------------------------------------
 # HPCL-Lite is the Microsoft Store build line. A bolt badge in the lower-right
 # corner keeps the two builds distinguishable at a glance in the Start menu and
@@ -115,7 +119,10 @@ def draw_logo(s, detail=True):
     d.rectangle([0, 0, s-b-1, hl-1], fill=EDGE_LITE + (255,))
     d.rectangle([0, 0, hl-1, s-b-1], fill=EDGE_LITE + (255,))
 
-    if detail:
+    # Below 48px the block fills ~84% of the canvas, so the inner keyline would
+    # cut straight through the glyphs. Above that the letters sit at 75% and the
+    # frame has its usual room.
+    if detail and s >= 48:
         # inner keyline
         k = max(b + 2, round(s * 5 / 64))
         d.line([(k, k), (s-1-k, k)], fill=EDGE_LITE + (255,))
@@ -131,15 +138,39 @@ def draw_logo(s, detail=True):
                 d.point((cx, cy+sy*i), fill=CORNER+(255,))
 
     # --- 2x2 letters ---
-    # Original proportions: the block stays centred and keeps its full weight.
-    # The badge is small enough to sit in the corner without dominating the tile.
-    cell = max(1, s // 16)
-    shift = 0
+    # The glyph pair is 10 cells wide (5+5) plus a gutter. Deriving the cell with
+    # s//16 left the letters covering only 50% of a 24px taskbar icon, so search
+    # the integer layouts instead and keep the one closest to ~84% of the canvas.
+    # Integer cells are mandatory: a fractional cell smears neighbouring strokes
+    # into each other and the pixel font stops reading as letters.
+    if s >= 48:
+        # Large surfaces (Store tiles, Start menu) keep the original 75% block:
+        # the keyline and the 3-4px bevelled frame need that breathing room, and
+        # at this size the letters never looked small to begin with.
+        cell = max(1, round(s / 16))
+        gap = max(2, 2 * cell)
+        total = 10 * cell + gap
+    else:
+        # Taskbar / list icons are the ones that looked empty: s//16 collapsed to
+        # cell=1 below 32px, leaving the glyphs covering 50% of a 24px icon.
+        # Search the integer layouts instead and take the one closest to ~84%.
+        target = s * BLOCK_SHARE
+        best = None
+        for cell in range(1, s // 8 + 2):
+            for gap in range(2, max(4, 2 * cell) + 1):
+                candidate = 10 * cell + gap
+                if candidate > s - 2:
+                    continue
+                score = abs(candidate - target)
+                if best is None or score < best[0]:
+                    best = (score, cell, gap, candidate)
+        if best is None:
+            cell, gap, total = 1, 2, 12
+        else:
+            _, cell, gap, total = best
     lw = 5 * cell
-    gap = max(2, 2 * cell)
-    total = 2 * lw + gap
-    off = (s - total) // 2 - shift
-    shadow = max(1, cell // 2) if detail else 0
+    off = (s - total) // 2
+    shadow = max(1, cell // 2) if detail and s >= 48 else 0
     pos = {'H': (off, off), 'P': (off + lw + gap, off),
            'C': (off, off + lw + gap), 'L': (off + lw + gap, off + lw + gap)}
     for ch, (ox, oy) in pos.items():

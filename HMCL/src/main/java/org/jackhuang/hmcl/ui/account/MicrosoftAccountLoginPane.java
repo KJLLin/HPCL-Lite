@@ -33,6 +33,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import org.jackhuang.hmcl.Metadata;
 import org.jackhuang.hmcl.auth.Account;
 import org.jackhuang.hmcl.auth.AuthInfo;
 import org.jackhuang.hmcl.auth.AuthenticationException;
@@ -150,7 +151,9 @@ public class MicrosoftAccountLoginPane extends JFXDialogLayout implements Dialog
             return;
         }
 
-        if (!IntegrityChecker.isOfficial()) {
+        // Store builds are distributed by Microsoft, so "this is a community fork,
+        // fetch it from our repository" would contradict where the user got it.
+        if (!IntegrityChecker.isOfficial() && !Metadata.STORE_MODE) {
             var unofficialHintPane = new HintPane(MessageDialogPane.MessageType.WARNING);
             unofficialHintPane.setSegment(i18n("unofficial.hint"));
             rootContainer.getChildren().add(unofficialHintPane);

@@ -34,7 +34,9 @@
 | --- | --- | --- |
 | Microsoft 账户 / Xbox Live（`login.microsoftonline.com`、`*.live.com`） | 你添加微软账户时 | OAuth 授权请求；授权在微软官方页面完成，本应用不接触密码 |
 | Minecraft 服务 API（`api.minecraftservices.com`、`api.mojang.com`） | 登录、获取皮肤与档案 | 访问令牌 |
-| Mojang 资源与版本清单（`piston-meta.mojang.com`、`libraries.minecraft.net`、`resources.download.minecraft.net`） | 安装或启动游戏 | 版本号、文件校验请求 |
+| Mojang 资源与版本清单（`launchermeta.mojang.com`、`piston-meta.mojang.com`、`libraries.minecraft.net`、`resources.download.minecraft.net`） | 安装或启动游戏 | 版本号、文件校验请求 |
+| Mojang Java 运行时（`piston-data.mojang.com`） | 你同意自动补装 Java 时 | 运行时清单与文件的校验请求 |
+| BMCLAPI 镜像（`bmclapi2.bangbang93.com`） | 系统语言为简体中文时，作为上述 Mojang 文件的默认下载源 | 与直连 Mojang 相同的请求；每个文件仍按官方清单的 SHA-1 校验，镜像无法替换内容。可在「设置 → 下载」改为直连 |
 | Modrinth | 你搜索或下载模组、整合包时 | 搜索关键词、项目 ID |
 | 你填写的认证服务器（外置登录） | 你使用外置账户时 | 该服务自身要求的凭据 |
 | 你加入的多人服务器 | 你启动游戏并连接时 | 由游戏本身发送 |

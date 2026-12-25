@@ -97,8 +97,10 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - The full license text ships inside the package as LICENSE.txt.
 
 9. Package format
-   - Win32 desktop app packaged as MSIX (jpackage app-image + makeappx), x64,
-     minimum Windows 10 1809.
+   - Win32 desktop app packaged as MSIX (jpackage app-image + makeappx).
+   - Two packages are uploaded, one per architecture: x64 and arm64. Store delivers
+     only the one that matches the device.
+   - Minimum Windows 10 1809 (10.0.17763.0).
 ```
 
 ---

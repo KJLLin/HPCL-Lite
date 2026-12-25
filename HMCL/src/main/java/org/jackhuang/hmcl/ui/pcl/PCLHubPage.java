@@ -78,22 +78,31 @@ public final class PCLHubPage extends BorderPane implements DecoratorPage {
 
     private record HelpEntry(String title, String subtitle, String answer) {}
 
-    private static final List<HelpEntry> HELP_ENTRIES = List.of(
-            new HelpEntry("如何启动游戏", "版本、Java 与账号的最低要求",
-                    "在左栏选择要启动的游戏版本与账号，点击蓝色「开始游戏」。首次启动会自动下载缺少的依赖，进度会显示在右下角蓝色悬浮球中。"),
-            new HelpEntry("安装新版本或整合包", "下载页的原版游戏、Mod、整合包",
-                    "切到顶部「下载」页，选择版本或整合包后点击安装；下载任务可在「下载管理」里查看实时速度与进度。"),
-            new HelpEntry("正版与离线登录", "微软账号 / 离线账号的区别",
-                    "主页左栏的正版 / 离线标签可切换登录方式。正版需要微软账号授权；离线账号只需一个玩家名即可进入游戏。"),
-            new HelpEntry("联机大厅", "陶瓦联机与多人游戏",
-                    "顶部「联机」页进入多人联机大厅。若当前平台不受支持，页面会给出对应提示。"),
-            new HelpEntry("下载速度慢", "更换下载源与并发数",
-                    "在「设置」→ 全局设置里切换下载源，或降低并发下载数后重试。"),
-            new HelpEntry("启动失败 / 缺少 Java", "Java 运行时自动补全",
-                    "HPCL 会为游戏自动匹配 Java。若仍失败，请在设置中检查 Java 路径，并查看启动日志定位错误。"),
-            new HelpEntry("界面与动画", "PCL2 风格的页面切换",
-                    "页面切换、卡片进入、按钮按压与通知提示均按 PCL2 的缓动曲线实现；可在设置中关闭动画以适配低性能设备。")
-    );
+    // Built rather than declared inline: the Store build has no offline profiles, so
+    // telling the reader how to switch to one would describe a feature that is not there.
+    private static final List<HelpEntry> HELP_ENTRIES = createHelpEntries();
+
+    private static List<HelpEntry> createHelpEntries() {
+        List<HelpEntry> entries = new ArrayList<>();
+        entries.add(new HelpEntry("如何启动游戏", "版本、Java 与账号的最低要求",
+                "在左栏选择要启动的游戏版本与账号，点击蓝色「开始游戏」。首次启动会自动下载缺少的依赖，进度会显示在右下角蓝色悬浮球中。"));
+        entries.add(new HelpEntry("安装新版本或整合包", "下载页的原版游戏、Mod、整合包",
+                "切到顶部「下载」页，选择版本或整合包后点击安装；下载任务可在「下载管理」里查看实时速度与进度。"));
+        entries.add(Metadata.STORE_MODE
+                ? new HelpEntry("登录方式", "微软账号授权",
+                        "本版本只支持微软账号：点左栏的「添加账户」，在浏览器里完成微软授权后即可启动游戏。")
+                : new HelpEntry("正版与离线登录", "微软账号 / 离线账号的区别",
+                        "主页左栏的正版 / 离线标签可切换登录方式。正版需要微软账号授权；离线账号只需一个玩家名即可进入游戏。"));
+        entries.add(new HelpEntry("联机大厅", "陶瓦联机与多人游戏",
+                "顶部「联机」页进入多人联机大厅。若当前平台不受支持，页面会给出对应提示。"));
+        entries.add(new HelpEntry("下载速度慢", "更换下载源与并发数",
+                "在「设置」→ 全局设置里切换下载源，或降低并发下载数后重试。"));
+        entries.add(new HelpEntry("启动失败 / 缺少 Java", "Java 运行时自动补全",
+                "HPCL 会为游戏自动匹配 Java。若仍失败，请在设置中检查 Java 路径，并查看启动日志定位错误。"));
+        entries.add(new HelpEntry("界面与动画", "PCL2 风格的页面切换",
+                "页面切换、卡片进入、按钮按压与通知提示均按 PCL2 的缓动曲线实现；可在设置中关闭动画以适配低性能设备。"));
+        return List.copyOf(entries);
+    }
 
     private final ReadOnlyObjectWrapper<State> state =
             new ReadOnlyObjectWrapper<>(State.fromTitle("更多"));

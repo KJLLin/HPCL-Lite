@@ -355,7 +355,9 @@ public class CreateAccountPane extends JFXDialogLayout implements DialogAware {
 
             int rowIndex = 0;
 
-            if (!IntegrityChecker.isOfficial() && !(factory instanceof OfflineAccountFactory)) {
+            // Same reasoning as the login pane: the Store is the delivery channel here.
+            if (!IntegrityChecker.isOfficial() && !Metadata.STORE_MODE
+                    && !(factory instanceof OfflineAccountFactory)) {
                 HintPane hintPane = new HintPane(MessageDialogPane.MessageType.WARNING);
                 hintPane.setSegment(i18n("unofficial.hint"));
                 GridPane.setColumnSpan(hintPane, 2);

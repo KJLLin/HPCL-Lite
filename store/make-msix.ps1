@@ -10,8 +10,8 @@
 #
 # Example:
 #   .\store\make-msix.ps1 `
-#     -JarPath HMCL\build\libs\HPCL-3.17.1.jar `
-#     -Version 3.17.1.0 `
+#     -JarPath HMCL\build\libs\HPCL-1.0.0.jar `
+#     -Version 1.0.0.0 `
 #     -IdentityName 12345KJLLin.HPCL `
 #     -Publisher "CN=00000000-0000-0000-0000-000000000000" `
 #     -PublisherDisplayName KJLLin
@@ -109,7 +109,7 @@ function Get-SignTool {
 }
 
 if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
-    throw "Version must have four numeric parts for MSIX, for example 3.17.1.0 (got '$Version')."
+    throw "Version must have four numeric parts for MSIX, for example 1.0.0.0 (got '$Version')."
 }
 if (-not $Publisher.StartsWith('CN=')) {
     throw "Publisher must be the full distinguished name from Partner Center, for example 'CN=xxxx' (got '$Publisher')."

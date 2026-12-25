@@ -13,7 +13,7 @@
     __PUBLISHER_DISPLAY_NAME__ e.g. KJLLin
     __DISPLAY_NAME__          e.g. HPCL
     __DESCRIPTION__           short store description
-    __VERSION__               4-part version, e.g. 3.17.1.0
+    __VERSION__               4-part version, e.g. 1.0.0.0
     __ARCH__                  x64 or arm64
 -->
 <Package

@@ -77,8 +77,11 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($version)) {
             $root = (Get-Content config/project.properties | Select-String '^versionRoot=').ToString().Split('=')[1].Trim()
             # MSIX requires four numeric parts and a build number that increases per upload.
+            # Lite carries its own version line (1.0.0), independent of the 3.17 line of the
+            # main HPCL repo, so the root is already three parts and the build number is the
+            # fourth. A two-part root keeps the old ".1." infix for backwards compatibility.
             $build = if ($env:GITHUB_RUN_NUMBER) { [int]$env:GITHUB_RUN_NUMBER } else { 0 }
-            $version = "$root.1.$build"
+            $version = if (($root -split '\.').Count -ge 3) { "$root.$build" } else { "$root.1.$build" }
           }
           if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
             throw "Version '$version' is not a four-part numeric MSIX version."
@@ -94,7 +97,7 @@ jobs:
         env:
           HPCL_BUILD_MICROSOFT_CLIENT_ID: ${{ secrets.HPCL_MS_CLIENT_ID }}
           # Keep the version inside the JAR identical to the package version: About and
-          # the hub page must not read 3.17.dev-1a2b3c while the Store lists 3.17.1.9.
+          # the hub page must not read 1.0.0.dev-1a2b3c while the Store lists 1.0.0.0.
           VERSION_ROOT: ${{ steps.version.outputs.root }}
           BUILD_NUMBER: ${{ steps.version.outputs.build }}
           VERSION_TYPE: stable

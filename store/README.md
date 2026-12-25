@@ -34,13 +34,13 @@ Partner Center → 你的产品 → **产品标识（Product identity）**，复
 # 2. 打包 MSIX
 .\store\make-msix.ps1 `
   -JarPath (Get-ChildItem HMCL\build\libs\HPCL-*.jar | Select-Object -First 1).FullName `
-  -Version 3.17.1.0 `
+  -Version 1.0.0.0 `
   -IdentityName 12345KJLLin.HPCL `
   -Publisher "CN=00000000-0000-0000-0000-000000000000" `
   -PublisherDisplayName KJLLin
 ```
 
-产物：`build/store/HPCL-3.17.1.0-x64.msix`。
+产物：`build/store/HPCL-1.0.0.0-x64.msix`。
 
 脚本做了 6 步：`jlink` 生成裁剪运行时 → `jpackage` 生成原生 `HPCL.exe` → 生成全部磁贴图标 → 组装包目录 → 填充 `AppxManifest.xml` → `makeappx` 出包。加 `-KeepLayout` 可保留中间目录排查问题。
 
@@ -70,7 +70,7 @@ Partner Center → 你的产品 → **产品标识（Product identity）**，复
 
 每次提交必须满足：
 
-- MSIX 版本号是**四段**且**高于**上一次（`3.17.1.0` → `3.17.1.1` → `3.17.2.0`）
+- MSIX 版本号是**四段**且**高于**上一次（`1.0.0.0` → `1.0.0.1` → `1.0.1.0`）
 - 重新跑一次打包（不要复用旧包，签名与哈希会变）
 - 版本号第四段建议直接用 CI 的 `GITHUB_RUN_NUMBER`（workflow 已默认这样做）
 

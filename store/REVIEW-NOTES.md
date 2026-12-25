@@ -37,12 +37,26 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - Writes are limited to %LOCALAPPDATA%\HPCL, %APPDATA%\.hpcl and the game directory
      the user picks.
 
-4. Why it does not self-update
+4. Java runtime (downloaded on demand, never redistributed)
+   - The package contains a trimmed runtime (jlink) that runs the launcher UI only.
+     The JDK used to run Minecraft is NOT bundled: when no suitable JDK exists on
+     the machine, the launcher downloads one from Mojang's official runtime
+     catalogue (piston-meta.mojang.com), the same source the official Minecraft
+     Launcher uses, and unpacks it into %LOCALAPPDATA%\HPCL\java.
+   - Before downloading anything the launcher scans JDKs already installed on the
+     machine, including the runtime folders used by the official Minecraft Launcher,
+     so a machine that has already run the official launcher needs no download.
+   - Nothing is installed system-wide, no administrator rights are requested, and no
+     registry values are created; the JDK stays inside the app's own folder.
+   - Reviewers testing offline: this single "Download Java" step requires an internet
+     connection. Everything else (browsing, settings, themes) works offline.
+
+5. Why it does not self-update
    - Store builds disable the in-app update channel entirely. Updates are delivered by
      Microsoft Store; the app contains no bootstrapper that downloads and replaces its
      own package.
 
-5. Naming and trademarks
+6. Naming and trademarks
    - The product name "HPCL" does not contain the Minecraft or Mojang marks.
    - Minecraft is referenced in the description only to state compatibility, together
      with the required notice: NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR
@@ -50,12 +64,12 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - No Mojang or Microsoft logos, icons or game artwork are used in the package or the
      Store listing.
 
-6. Licensing
+7. Licensing
    - Open source under GNU GPL v3.0. Corresponding source:
      https://github.com/KJLLin/HPCL-Launcher
    - The full license text ships inside the package as LICENSE.txt.
 
-7. Package format
+8. Package format
    - Win32 desktop app packaged as MSIX (jpackage app-image + makeappx), x64,
      minimum Windows 10 1809.
 ```
@@ -71,6 +85,7 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 | 为什么要 runFullTrust | 打包的 Win32 桌面应用必需，否则无法启动 jpackage 生成的 exe |
 | 为什么要 unvirtualizedResources | 不申请的话 MSIX 会把写入重定向进包容器，卸载应用会连配置和 `.minecraft` 存档一起删掉 |
 | 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面管理已有实例 |
+| 为什么要下载 Java | 包内只有跑界面用的裁剪运行时。游戏 JDK 从 Mojang 官方运行时清单按需取，装进 `%LOCALAPPDATA%\HPCL\java`；下载前先扫本机已有 JDK（含官方启动器那份），不写系统目录、不需要管理员 |
 | 会不会自己更新 | 不会。`HPCLUpdateManager` 在商店构建中被 `Metadata.STORE_MODE` 短路 |
 | 商标合规 | 产品名不含商标；描述含 Mojang 要求的固定声明；无官方素材 |
 | 开源合规 | GPLv3，源码公开，许可证随包 |

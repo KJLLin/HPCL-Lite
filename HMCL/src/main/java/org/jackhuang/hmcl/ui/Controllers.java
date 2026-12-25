@@ -78,6 +78,8 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 
 import static org.jackhuang.hmcl.setting.SettingsManager.settings;
@@ -622,6 +624,13 @@ public final class Controllers {
             String caption = currentEula == 0
                     ? i18n("hpcl.eula.hint")
                     : i18n("hpcl.eula.updated");
+            if (Metadata.STORE_MODE) {
+                // This is the only card a fresh Store install is guaranteed to see, and
+                // the GitHub update prompt below is skipped for Store builds. Tell the
+                // user here that updates come from Microsoft Store, otherwise the
+                // natural assumption is "new version -> download it from GitHub".
+                caption += "\n\n" + i18n("hpcl.store.update_notice");
+            }
             MessageDialogPane agreement = new MessageDialogPane.Builder(
                     caption, i18n("hpcl.eula.title"), MessageType.QUESTION)
                     // Btn1 同意 (Highlight when Btn2 exists), Btn2 拒绝,
@@ -635,6 +644,12 @@ public final class Controllers {
                     .build();
             Controllers.dialog(agreement);
         }
+
+        // The game directory is a plain folder on disk, and a packaged app still needs
+        // real write access there. If the user pointed it at something like
+        // C:\Program Files, the first symptom is an AccessDeniedException buried inside
+        // a download task or a failed launch. Check it up front and name the folder.
+        checkSelectedGameDirectoryWritable();
 
         // HPCL first-run opt-in for its own GitHub Release channel. Asked once
         // per fresh install, queued behind the EULA card. The channel is not a
@@ -748,6 +763,51 @@ public final class Controllers {
 
     public static void dialog(String text, String title, MessageType type, Runnable ok) {
         dialog(new MessageDialogPane.Builder(text, title, type).ok(ok).build());
+    }
+
+    /// Warns at startup when the selected game directory cannot be written to.
+    private static void checkSelectedGameDirectoryWritable() {
+        GameDirectory gameDirectory;
+        try {
+            gameDirectory = GameDirectoryManager.getSelectedGameDirectory();
+        } catch (Throwable e) {
+            // Game directory state is not ready yet; nothing to check.
+            return;
+        }
+        if (gameDirectory == null) {
+            return;
+        }
+
+        Path path;
+        try {
+            path = gameDirectory.getPath().toPath();
+        } catch (Throwable e) {
+            return;
+        }
+
+        if (isWritableDirectory(path)) {
+            return;
+        }
+
+        LOG.warning("Selected game directory is not writable: " + path);
+        Controllers.dialogLater(new MessageDialogPane.Builder(
+                i18n("hpcl.game_dir.not_writable", path),
+                i18n("message.warning"), MessageType.WARNING)
+                .ok(null)
+                .build());
+    }
+
+    /// Whether a folder can be created and written to. Probes with a real file
+    /// because read-only mounts and ACLs do not show up in any cheaper check.
+    private static boolean isWritableDirectory(Path dir) {
+        try {
+            Files.createDirectories(dir);
+            Path probe = Files.createTempFile(dir, ".hpcl-write-probe", ".tmp");
+            Files.deleteIfExists(probe);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static void confirm(String text, String title, Runnable yes, Runnable no) {

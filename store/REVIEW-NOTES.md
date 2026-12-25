@@ -51,12 +51,33 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - Reviewers testing offline: this single "Download Java" step requires an internet
      connection. Everything else (browsing, settings, themes) works offline.
 
-5. Why it does not self-update
+5. What the launcher downloads, and from where
+   - A launcher has to fetch the files of the version the user selects. HPCL does what
+     the official Minecraft Launcher does; every file is one the user is already
+     entitled to with their own Microsoft account.
+   - Official sources (used outside mainland China, and always as the fallback):
+       launchermeta.mojang.com / piston-meta.mojang.com   version manifests
+       libraries.minecraft.net                             libraries
+       resources.download.minecraft.net                    assets
+       piston-data.mojang.com                              Java runtimes
+   - On machines whose system locale is zh-CN the default download source is BMCLAPI
+     (bmclapi2.bangbang93.com), a long-standing community mirror of those same Mojang
+     files, because the Mojang CDN is slow or unreachable from mainland China. Mojang's
+     hosts remain the fallback, and Settings -> Download source lets the user pick
+     "official" or "mirror" explicitly. Nothing is hidden: the setting is in the UI.
+   - Integrity: each file is verified against the SHA-1 published in the official
+     Mojang version manifest before it is used, so a mirror cannot substitute content.
+   - The package itself ships no game jar, no asset index, no launcher_profiles.json and
+     no account database. It never redistributes game files.
+   - Mods come from api.modrinth.com / cdn.modrinth.com and only when the user searches
+     for or installs one.
+
+6. Why it does not self-update
    - Store builds disable the in-app update channel entirely. Updates are delivered by
      Microsoft Store; the app contains no bootstrapper that downloads and replaces its
      own package.
 
-6. Naming and trademarks
+7. Naming and trademarks
    - The product name "HPCL" does not contain the Minecraft or Mojang marks.
    - Minecraft is referenced in the description only to state compatibility, together
      with the required notice: NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR
@@ -64,12 +85,12 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - No Mojang or Microsoft logos, icons or game artwork are used in the package or the
      Store listing.
 
-7. Licensing
+8. Licensing
    - Open source under GNU GPL v3.0. Corresponding source:
      https://github.com/KJLLin/HPCL-Launcher
    - The full license text ships inside the package as LICENSE.txt.
 
-8. Package format
+9. Package format
    - Win32 desktop app packaged as MSIX (jpackage app-image + makeappx), x64,
      minimum Windows 10 1809.
 ```
@@ -87,6 +108,7 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 | 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面管理已有实例 |
 | 为什么要下载 Java | 包内只有跑界面用的裁剪运行时。游戏 JDK 从 Mojang 官方运行时清单按需取，装进 `%LOCALAPPDATA%\HPCL\java`；下载前先扫本机已有 JDK（含官方启动器那份），不写系统目录、不需要管理员 |
 | 会不会自己更新 | 不会。`HPCLUpdateManager` 在商店构建中被 `Metadata.STORE_MODE` 短路 |
+| 从哪些域名下载 | 版本清单/资源/库/Java 一律校验 Mojang 官方清单里的 SHA-1。大陆系统语言下默认走 BMCLAPI 镜像（Mojang CDN 在国内经常超时），Mojang 官方域名作为兜底，设置里可手动切换官方/镜像 |
 | 商标合规 | 产品名不含商标；描述含 Mojang 要求的固定声明；无官方素材 |
 | 开源合规 | GPLv3，源码公开，许可证随包 |
 

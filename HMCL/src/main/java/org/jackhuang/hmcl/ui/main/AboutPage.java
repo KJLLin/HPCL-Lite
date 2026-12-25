@@ -98,7 +98,10 @@ public final class AboutPage extends SpinnerPane {
                 store.setTrailingIcon(SVG.OPEN_IN_NEW);
                 store.setOnAction(event -> FXUtils.openLink(
                         "ms-windows-store://pdp/?ProductId=9P2JJV11G0TD"));
-                hpcl.getContent().setAll(launcher, build, repository, releases, store);
+                // No "releases" row here: that page carries the same app built outside
+                // the Store, and a packaged build must not advertise an alternative
+                // download channel for itself.
+                hpcl.getContent().setAll(launcher, build, repository, store);
             } else {
                 var channel = new LineButton();
                 channel.setLargeTitle(true);

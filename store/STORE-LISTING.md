@@ -37,7 +37,7 @@ HPCL 是一个独立的 Minecraft: Java Edition 启动器，帮助你在一台�
 • 微软账号正版登录：授权在微软官方页面完成，HPCL 不接触你的密码
 • 多实例管理：为不同版本、不同模组组合建立独立实例，互不干扰
 • 版本与加载器安装：支持 Forge、NeoForge、Fabric、Quilt 等常见加载器
-• 模组与整合包：从 Modrinth 与 CurseForge 搜索、安装、更新
+• 模组与整合包：从 Modrinth 搜索、安装、更新
 • Java 运行时管理：自动识别已安装的 Java，或按版本要求选择运行时
 • 实例导出与导入：把整合包打包分享，或导入他人分享的实例
 • 深色/浅色主题与中文界面
@@ -63,7 +63,7 @@ Highlights
 • Microsoft sign-in: authorization happens on Microsoft's own pages; HPCL never sees your password
 • Multiple instances: separate versions and mod sets without interference
 • Version and loader install: Forge, NeoForge, Fabric, Quilt and more
-• Mods and modpacks: search, install and update from Modrinth and CurseForge
+• Mods and modpacks: search, install and update from Modrinth
 • Java runtime management: reuse an installed JDK or pick the runtime a version needs
 • Instance export and import: share a modpack as one file, or import someone else's
 • Dark and light themes, full Chinese and English interface
@@ -85,7 +85,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.
 1. `微软账号正版登录，授权在微软官方页面完成`
 2. `多实例管理，不同版本与模组互不干扰`
 3. `支持 Forge、NeoForge、Fabric、Quilt 加载器`
-4. `从 Modrinth 与 CurseForge 搜索安装模组`
+4. `从 Modrinth 搜索安装模组`
 5. `整合包一键导入与导出`
 6. `自动识别本机 Java 运行时`
 7. `深色与浅色主题`

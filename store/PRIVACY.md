@@ -35,7 +35,7 @@
 | Microsoft 账户 / Xbox Live（`login.microsoftonline.com`、`*.live.com`） | 你添加微软账户时 | OAuth 授权请求；授权在微软官方页面完成，本应用不接触密码 |
 | Minecraft 服务 API（`api.minecraftservices.com`、`api.mojang.com`） | 登录、获取皮肤与档案 | 访问令牌 |
 | Mojang 资源与版本清单（`piston-meta.mojang.com`、`libraries.minecraft.net`、`resources.download.minecraft.net`） | 安装或启动游戏 | 版本号、文件校验请求 |
-| Modrinth、CurseForge | 你搜索或下载模组、整合包时 | 搜索关键词、项目 ID |
+| Modrinth | 你搜索或下载模组、整合包时 | 搜索关键词、项目 ID |
 | 你填写的认证服务器（外置登录） | 你使用外置账户时 | 该服务自身要求的凭据 |
 | 你加入的多人服务器 | 你启动游戏并连接时 | 由游戏本身发送 |
 
@@ -53,7 +53,7 @@
 
 ## 六、第三方
 
-本应用使用 JavaFX 等开源组件，这些组件不收集数据。你通过本应用访问的第三方服务（Mojang、Modrinth、CurseForge、你加入的服务器）适用其各自的隐私政策。
+本应用使用 JavaFX 等开源组件，这些组件不收集数据。你通过本应用访问的第三方服务（Mojang、Modrinth、你加入的服务器）适用其各自的隐私政策。
 
 ## 七、变更与联系
 

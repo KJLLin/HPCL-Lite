@@ -322,23 +322,29 @@ public final class PCLHubPage extends BorderPane implements DecoratorPage {
                 text(Metadata.FULL_NAME + "\n" + "v" + Metadata.VERSION
                         + " · " + Metadata.BUILD_CHANNEL, "hpcl-hub-text"));
         identity.setAlignment(Pos.CENTER_LEFT);
-        out.add(card(I18n.i18n("about.hpcl.section"),
-                identity,
-                statRow("当前版本", Metadata.VERSION),
-                statRow("构建通道", Metadata.STORE_MODE ? "release" : Metadata.BUILD_CHANNEL),
-                // Store builds are not distributed through the GitHub channel, and the
-                // self-update link below would contradict the package identity.
-                Metadata.STORE_MODE
-                        ? statRow("分发渠道", "Microsoft Store")
-                        : statRow(I18n.i18n("update.auto_channel"), channelName),
-                statRow("上游基线", Metadata.UPSTREAM_NAME + " " + Metadata.UPSTREAM_VERSION),
-                link(I18n.i18n("hpcl.about.repository"), Metadata.REPOSITORY_URL),
-                link(I18n.i18n("about.hpcl.download_site"), Metadata.REPOSITORY_RELEASES_URL),
-                link("开源许可 · GPLv3", Metadata.EULA_URL),
-                Metadata.STORE_MODE
-                        ? text(I18n.i18n("about.hpcl.store_update.statement"), "hpcl-hub-muted")
-                        : actionLink(I18n.i18n("update.check_now"), () ->
-                                org.jackhuang.hmcl.upgrade.HPCLUpdateManager.checkNow(true))));
+        List<Node> hubChildren = new ArrayList<>();
+        hubChildren.add(identity);
+        hubChildren.add(statRow("当前版本", Metadata.VERSION));
+        hubChildren.add(statRow("构建通道", Metadata.STORE_MODE ? "release" : Metadata.BUILD_CHANNEL));
+        // Store builds are not distributed through the GitHub channel, and the
+        // self-update link below would contradict the package identity.
+        hubChildren.add(Metadata.STORE_MODE
+                ? statRow("分发渠道", "Microsoft Store")
+                : statRow(I18n.i18n("update.auto_channel"), channelName));
+        hubChildren.add(statRow("上游基线", Metadata.UPSTREAM_NAME + " " + Metadata.UPSTREAM_VERSION));
+        hubChildren.add(link(I18n.i18n("hpcl.about.repository"), Metadata.REPOSITORY_URL));
+        // The GitHub release channel carries the same app built outside the Store.
+        // Offering it from a packaged build reads as an alternative distribution
+        // path, so the Store build points at its Store page instead (see below).
+        if (!Metadata.STORE_MODE) {
+            hubChildren.add(link(I18n.i18n("about.hpcl.download_site"), Metadata.REPOSITORY_RELEASES_URL));
+        }
+        hubChildren.add(link("开源许可 · GPLv3", Metadata.EULA_URL));
+        hubChildren.add(Metadata.STORE_MODE
+                ? text(I18n.i18n("about.hpcl.store_update.statement"), "hpcl-hub-muted")
+                : actionLink(I18n.i18n("update.check_now"), () ->
+                        org.jackhuang.hmcl.upgrade.HPCLUpdateManager.checkNow(true)));
+        out.add(card(I18n.i18n("about.hpcl.section"), hubChildren.toArray(Node[]::new)));
 
         // GPLv3 attribution gets its own card, separate from the HPCL card.
         out.add(card(I18n.i18n("about.upstream.section"),
@@ -355,7 +361,9 @@ public final class PCLHubPage extends BorderPane implements DecoratorPage {
         }
         out.add(card("致谢",
                 text("感谢 HMCL 与 PCL 开源社区提供的实现参考。本启动器仅复用其设计参数，代码为独立实现。", "hpcl-hub-text"),
-                link("HMCL 项目主页", Metadata.PUBLISH_URL),
+                // Points at the source repository, not at upstream's download site:
+                // a packaged build should not route users to an installer channel.
+                link("HMCL 项目主页", "https://github.com/HMCL-dev/HMCL"),
                 actionLink("查看许可证与依赖", () ->
                         Controllers.navigate(new org.jackhuang.hmcl.ui.main.AboutPage()))));
     }

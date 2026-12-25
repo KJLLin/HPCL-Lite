@@ -2,7 +2,9 @@
 
 Partner Center 的“商店列表”按语言分别填写。下面给出中文（zh-CN）与英文（en-US）两套，字段长度均符合 Partner Center 的限制。
 
-> 命名红线：产品名称、图标、截图、关键词里**不得出现 “Minecraft”“Mojang”“MC”**。只能出现在描述正文中，且必须作为“兼容/配合使用”的说明，不能当作产品名。依据：Mojang Usage Guidelines “不得把 Minecraft 用作主要或主导名称”。
+> 命名红线只有三条：**产品名称、图标、关键词**不得让 “Minecraft” 成为主导元素或品牌标识。
+> 依据是 Mojang Usage Guidelines 的 Naming Guidelines —— 允许在**描述**里二次使用名称，条件是「为诚实描述用途所必需」且「不是完整名称的主导或识别性部分」；同时禁止把名称用作关键词。
+> 截图不在此列：应用界面里出现 “Minecraft” 字样（例如快捷入口“立即进入 Minecraft”、第三方模组的自述）属于描述性使用，不需要回避。
 
 ## 1. 产品名称（需先在 Partner Center 预留）
 
@@ -140,7 +142,8 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 ## 9. 提交前自检
 
 - [ ] 产品名不含 Minecraft/Mojang
-- [ ] 图标、横幅、截图不含官方素材
+- [ ] 产品名、图标、关键词不以 Minecraft 为主导元素
+- [ ] 图标与横幅不使用 Mojang/Microsoft 的 logo 或游戏美术素材（截图展示的是应用自身界面，不受此限）
 - [ ] 描述含 “NOT AN OFFICIAL MINECRAFT PRODUCT” 声明
 - [ ] 关键词不含商标
 - [ ] 隐私政策 URL 可公开访问（未登录也能打开）

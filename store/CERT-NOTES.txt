@@ -1,0 +1,32 @@
+Third-party launcher for Minecraft: Java Edition. Contains and downloads no game
+files, assets or accounts beyond what the user signs in with on Microsoft's page.
+It manages instances, installs loaders/mods, and starts the owned game. Not a
+game or a store.
+
+TESTING WITHOUT A GAME ACCOUNT: first launch opens the main page. Browsing
+instances, downloads, settings needs no sign-in. Microsoft is the only account
+type (offline profiles removed on purpose); consent is hosted by
+login.microsoftonline.com; our code never sees a password. Launching the game needs
+an owning account, so no credentials are needed to verify UI or compliance.
+
+PERMISSIONS: runFullTrust (normal for packaged Win32 apps) and
+unvirtualizedResources - the latter keeps config, accounts and .minecraft saves in
+the real %APPDATA%/%LOCALAPPDATA% folders, not the container, so uninstalling
+does not delete saves. Writes limited to %LOCALAPPDATA%\HPCL, %APPDATA%\.hpcl and
+the game folder. No camera/mic/location/broadFileSystem.
+
+JAVA, ONLY AFTER CONSENT: a trimmed jlink runtime ships for the UI only; the game's
+JDK is never redistributed. Installed JDKs are scanned first, including the official
+launcher's runtimes. If none fits, a dialog names the required version and says the
+~200 MB download is a runtime from Mojang's runtime catalogue, not game content. Nothing is fetched until Yes; declining offers Microsoft OpenJDK or
+Eclipse Temurin.
+
+DOWNLOADS: game files come from Mojang hosts, with BMCLAPI as the default mirror on
+zh-CN systems (Mojang's CDN is slow there). Mojang stays the fallback; Settings lets
+the user force either. Every file is checked against the SHA-1 in the official
+manifest, so a mirror cannot substitute content. No self-update - the Store
+delivers updates.
+
+TRADEMARKS: HPCL contains no Mojang marks. Minecraft appears only to state
+compatibility, with: NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED
+WITH MOJANG. No Mojang/Microsoft logos or artwork. GPLv3.

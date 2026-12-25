@@ -36,7 +36,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x64, arm64]
+        include:
+          # Zulu ships a JavaFX-enabled x64 build; for Windows on ARM the FX
+          # bundle comes from Liberica Full.
+          - arch: x64
+            jdkDistribution: zulu
+          - arch: arm64
+            jdkDistribution: liberica
     # Windows 11 ARM runners are required for a native arm64 jpackage image;
     # jpackage cannot cross-build the launcher executable.
     runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
@@ -48,7 +54,7 @@ jobs:
       - name: Set up JDK 21 with JavaFX
         uses: actions/setup-java@v4
         with:
-          distribution: zulu
+          distribution: ${{ matrix.jdkDistribution }}
           java-version: '21'
           java-package: jdk+fx
           architecture: ${{ matrix.arch }}

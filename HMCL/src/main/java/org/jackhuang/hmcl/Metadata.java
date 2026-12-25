@@ -73,6 +73,11 @@ public final class Metadata {
     /// Required by the Store listing; kept in the repository next to the packaging kit.
     /// It lives in the Lite repository, which is the one that ships the Store package.
     public static final String PRIVACY_URL = "https://github.com/KJLLin/HPCL-Lite/blob/main/store/PRIVACY.md";
+    /// Manual JDK sources offered when the user declines the automatic download.
+    /// Microsoft's own build first: it is the least surprising origin for a Store
+    /// reviewer to see. Temurin covers Java 8, which Microsoft does not publish.
+    public static final String JAVA_DOWNLOAD_URL_MICROSOFT = "https://learn.microsoft.com/java/openjdk/download";
+    public static final String JAVA_DOWNLOAD_URL_ADOPTIUM = "https://adoptium.net/temurin/releases/";
     public static final String GROUPS_URL = "https://www.bilibili.com/opus/905435541874409529";
 
     public static final String BUILD_CHANNEL = JarUtils.getAttribute("hmcl.version.type", "nightly");

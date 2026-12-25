@@ -37,19 +37,25 @@ credentials other than what the user enters on Microsoft's own sign-in page.
    - Writes are limited to %LOCALAPPDATA%\HPCL, %APPDATA%\.hpcl and the game directory
      the user picks.
 
-4. Java runtime (downloaded on demand, never redistributed)
+4. Java runtime (downloaded on demand, only after the user agrees)
    - The package contains a trimmed runtime (jlink) that runs the launcher UI only.
-     The JDK used to run Minecraft is NOT bundled: when no suitable JDK exists on
-     the machine, the launcher downloads one from Mojang's official runtime
-     catalogue (piston-meta.mojang.com), the same source the official Minecraft
-     Launcher uses, and unpacks it into %LOCALAPPDATA%\HPCL\java.
-   - Before downloading anything the launcher scans JDKs already installed on the
-     machine, including the runtime folders used by the official Minecraft Launcher,
-     so a machine that has already run the official launcher needs no download.
+     The JDK used to run Minecraft is NOT bundled and never redistributed.
+   - Before any download the launcher scans JDKs already installed on the machine,
+     including the runtime folders of the official Minecraft Launcher, so a machine
+     that has already run the official launcher needs no download at all.
+   - When no suitable JDK exists, the launcher asks first. The dialog names the Java
+     version the game needs, says the download is about 200 MB and comes from Mojang's
+     official runtime catalogue (piston-meta.mojang.com), and states that what is
+     downloaded is the runtime, not game content. Nothing is fetched until the user
+     presses Yes.
+   - If the user declines, the launch stops and the app offers two manual installs:
+     Microsoft Build of OpenJDK (learn.microsoft.com/java/openjdk/download) and
+     Eclipse Temurin (adoptium.net). The next launch picks either one up through the
+     ordinary JDK scan, so declining is not a dead end.
    - Nothing is installed system-wide, no administrator rights are requested, and no
      registry values are created; the JDK stays inside the app's own folder.
-   - Reviewers testing offline: this single "Download Java" step requires an internet
-     connection. Everything else (browsing, settings, themes) works offline.
+   - Reviewers testing offline: this one optional step needs a connection. Everything
+     else (browsing, settings, themes) works offline.
 
 5. What the launcher downloads, and from where
    - A launcher has to fetch the files of the version the user selects. HPCL does what
@@ -106,7 +112,7 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 | 为什么要 runFullTrust | 打包的 Win32 桌面应用必需，否则无法启动 jpackage 生成的 exe |
 | 为什么要 unvirtualizedResources | 不申请的话 MSIX 会把写入重定向进包容器，卸载应用会连配置和 `.minecraft` 存档一起删掉 |
 | 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面管理已有实例 |
-| 为什么要下载 Java | 包内只有跑界面用的裁剪运行时。游戏 JDK 从 Mojang 官方运行时清单按需取，装进 `%LOCALAPPDATA%\HPCL\java`；下载前先扫本机已有 JDK（含官方启动器那份），不写系统目录、不需要管理员 |
+| 为什么要下载 Java | 包内只有跑界面用的裁剪运行时。下载前先扫本机已有 JDK（含官方启动器那份）；确实没有时才弹窗询问，说明来源（Mojang 官方运行时清单）、体积（约 200MB）和用途，用户点"是"才下载，装进 `%LOCALAPPDATA%\HPCL\java`。点"否"则中止启动并给出手动安装入口（Microsoft Build of OpenJDK / Eclipse Temurin），不写系统目录、不需要管理员 |
 | 会不会自己更新 | 不会。`HPCLUpdateManager` 在商店构建中被 `Metadata.STORE_MODE` 短路 |
 | 从哪些域名下载 | 版本清单/资源/库/Java 一律校验 Mojang 官方清单里的 SHA-1。大陆系统语言下默认走 BMCLAPI 镜像（Mojang CDN 在国内经常超时），Mojang 官方域名作为兜底，设置里可手动切换官方/镜像 |
 | 商标合规 | 产品名不含商标；描述含 Mojang 要求的固定声明；无官方素材 |

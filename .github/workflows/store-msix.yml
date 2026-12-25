@@ -1,14 +1,16 @@
 name: Build Microsoft Store package (MSIX)
 
-# Produces a Windows x64 .msix that can be uploaded to Partner Center.
+# Produces Windows .msix packages that Partner Center accepts, one per architecture.
 #
 # Required repository configuration (Settings > Secrets and variables > Actions):
 #   secrets.HPCL_MS_CLIENT_ID  Microsoft Entra public client ID for Minecraft login
 #   vars.STORE_IDENTITY_NAME   Identity/Name from Partner Center, e.g. 12345KJLLin.HPCL
 #   vars.STORE_PUBLISHER       Identity/Publisher from Partner Center, e.g. CN=8b1f...
 #
-# The package is unsigned on purpose: Microsoft re-signs MSIX uploads during
-# certification, so no code-signing certificate is needed for the Store.
+# Store uploads stay unsigned on purpose: Microsoft re-signs MSIX during
+# certification, so no code-signing certificate is needed. Setting the `sign`
+# input additionally produces a self-signed copy plus its .cer, which is only
+# meant for side-load testing on a machine that trusts that certificate.
 
 on:
   workflow_dispatch:
@@ -17,6 +19,11 @@ on:
         description: 'Four-part MSIX version (leave empty to derive from the build)'
         required: false
         type: string
+      sign:
+        description: 'Also emit a self-signed package + certificate for side-load testing'
+        required: false
+        default: false
+        type: boolean
   push:
     tags:
       - 'store-v*'
@@ -26,7 +33,13 @@ permissions:
 
 jobs:
   msix:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    # Windows 11 ARM runners are required for a native arm64 jpackage image;
+    # jpackage cannot cross-build the launcher executable.
+    runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 60
 
     steps:
@@ -38,7 +51,7 @@ jobs:
           distribution: zulu
           java-version: '21'
           java-package: jdk+fx
-          architecture: x64
+          architecture: ${{ matrix.arch }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -86,6 +99,8 @@ jobs:
         env:
           STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
           STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          SIGN_PACKAGE: ${{ inputs.sign }}
+          TARGET_ARCH: ${{ matrix.arch }}
           DEFAULT_IDENTITY_NAME: KJLLin.HPCLDev
           DEFAULT_PUBLISHER: CN=HPCL-Development
         run: |
@@ -107,18 +122,39 @@ jobs:
             Select-Object -First 1
           if (-not $jar) { throw 'shadowJar output not found.' }
           Write-Host "Using $($jar.FullName)"
+
+          New-Item -ItemType Directory -Path 'build/store' -Force | Out-Null
+          $signArgs = @{}
+          if ($env:SIGN_PACKAGE -eq 'true') {
+            # MSIX requires the signing certificate subject to match Identity/Publisher
+            # character for character, so the self-signed certificate reuses it.
+            Write-Host "Creating self-signed certificate for subject '$publisher'"
+            $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher `
+              -KeyUsage DigitalSignature -FriendlyName 'HPCL self-signed test build' `
+              -CertStoreLocation 'Cert:\CurrentUser\My' `
+              -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+            $plain = [guid]::NewGuid().ToString('N')
+            $secure = ConvertTo-SecureString -String $plain -Force -AsPlainText
+            $pfx = Join-Path $env:RUNNER_TEMP 'hpcl-test.pfx'
+            Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $secure | Out-Null
+            Export-Certificate -Cert $cert -FilePath (Join-Path 'build/store' "HPCL-test-$env:TARGET_ARCH.cer") | Out-Null
+            $signArgs = @{ CertificatePath = $pfx; CertificatePassword = $plain }
+          }
+
           ./store/make-msix.ps1 `
             -JarPath $jar.FullName `
             -Version '${{ steps.version.outputs.value }}' `
             -IdentityName $identity `
             -Publisher $publisher `
             -PublisherDisplayName 'KJLLin' `
-            -OutputDir 'build/store'
+            -Architecture $env:TARGET_ARCH `
+            -OutputDir 'build/store' `
+            @signArgs
 
       - name: Upload MSIX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HPCL-msix-${{ steps.version.outputs.value }}
-          path: build/store/*.msix
+          name: HPCL-msix-${{ matrix.arch }}-${{ steps.version.outputs.value }}
+          path: build/store/*
           if-no-files-found: error
           retention-days: 30

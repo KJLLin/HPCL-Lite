@@ -14,6 +14,7 @@
     __DISPLAY_NAME__          e.g. HPCL
     __DESCRIPTION__           short store description
     __VERSION__               4-part version, e.g. 3.17.1.0
+    __ARCH__                  x64 or arm64
 -->
 <Package
     xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -27,7 +28,7 @@
       Name="__IDENTITY_NAME__"
       Publisher="__PUBLISHER__"
       Version="__VERSION__"
-      ProcessorArchitecture="x64" />
+      ProcessorArchitecture="__ARCH__" />
 
   <Properties>
     <DisplayName>__DISPLAY_NAME__</DisplayName>

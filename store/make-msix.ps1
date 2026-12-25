@@ -25,6 +25,7 @@ param(
     [string]$PublisherDisplayName = 'KJLLin',
     [string]$DisplayName = 'HPCL',
     [string]$Description = 'A lightweight launcher for Minecraft: Java Edition.',
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [string]$OutputDir = 'build/store',
     [string]$RuntimeImage = '',
     [string]$JavaHome = $env:JAVA_HOME,
@@ -222,11 +223,12 @@ $manifest = $manifest.Replace('__PUBLISHER_DISPLAY_NAME__', $PublisherDisplayNam
 $manifest = $manifest.Replace('__DISPLAY_NAME__', $DisplayName)
 $manifest = $manifest.Replace('__DESCRIPTION__', $Description)
 $manifest = $manifest.Replace('__VERSION__', $Version)
+$manifest = $manifest.Replace('__ARCH__', $Architecture)
 [System.IO.File]::WriteAllText((Join-Path $layoutDir 'AppxManifest.xml'), $manifest, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Step "Packing MSIX"
 $makeappx = Get-MakeAppx
-$msixPath = Join-Path $outputRoot ("HPCL-$Version-x64.msix")
+$msixPath = Join-Path $outputRoot ("HPCL-$Version-$Architecture.msix")
 if (Test-Path -LiteralPath $msixPath) { Remove-Item -LiteralPath $msixPath -Force }
 & $makeappx pack /d $layoutDir /p $msixPath /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed with exit code $LASTEXITCODE" }

@@ -785,16 +785,22 @@ public final class Controllers {
             return;
         }
 
-        if (isWritableDirectory(path)) {
-            return;
-        }
+        // Probing touches the disk, and the folder may live on a slow network share.
+        // Keep it off the JavaFX thread; the dialog is queued when the probe returns.
+        Thread probe = new Thread(() -> {
+            if (isWritableDirectory(path)) {
+                return;
+            }
 
-        LOG.warning("Selected game directory is not writable: " + path);
-        Controllers.dialogLater(new MessageDialogPane.Builder(
-                i18n("hpcl.game_dir.not_writable", path),
-                i18n("message.warning"), MessageType.WARNING)
-                .ok(null)
-                .build());
+            LOG.warning("Selected game directory is not writable: " + path);
+            Platform.runLater(() -> Controllers.dialogLater(new MessageDialogPane.Builder(
+                    i18n("hpcl.game_dir.not_writable", path),
+                    i18n("message.warning"), MessageType.WARNING)
+                    .ok(null)
+                    .build()));
+        }, "game-dir-write-probe");
+        probe.setDaemon(true);
+        probe.start();
     }
 
     /// Whether a folder can be created and written to. Probes with a real file

@@ -39,6 +39,8 @@ HPCL 是一个独立的 Minecraft: Java Edition 启动器，帮助你在一台�
 • 版本与加载器安装：支持 Forge、NeoForge、Fabric、Quilt 等常见加载器
 • 模组与整合包：从 Modrinth 搜索、安装、更新
 • Java 运行时管理：自动识别已安装的 Java，或按版本要求选择运行时
+• 与官方启动器互通：默认不隔离原版实例，直接使用 %APPDATA%\.minecraft，存档、资源包、截图、服务器列表与官方启动器
+  共享同一份；需要独立模组环境的实例可以在创建时开启隔离
 • 实例导出与导入：把整合包打包分享，或导入他人分享的实例
 • 深色/浅色主题与中文界面
 
@@ -65,6 +67,9 @@ Highlights
 • Version and loader install: Forge, NeoForge, Fabric, Quilt and more
 • Mods and modpacks: search, install and update from Modrinth
 • Java runtime management: reuse an installed JDK or pick the runtime a version needs
+• Shares data with the official launcher: vanilla instances use %APPDATA%\.minecraft directly, so worlds, resource
+  packs, screenshots and server lists are the same files the official launcher reads; isolated instances can be
+  created when a mod set needs its own folder
 • Instance export and import: share a modpack as one file, or import someone else's
 • Dark and light themes, full Chinese and English interface
 

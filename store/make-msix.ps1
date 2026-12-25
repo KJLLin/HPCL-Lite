@@ -87,6 +87,27 @@ function Get-MakeAppx {
     throw 'makeappx.exe not found. Install the Windows SDK (or run this on a windows-latest GitHub runner).'
 }
 
+function Get-SignTool {
+    # signtool.exe ships with the Windows SDK but is never on PATH, not even on CI images.
+    $roots = @(
+        "${env:ProgramFiles(x86)}\Windows Kits\10\bin",
+        "$env:ProgramFiles\Windows Kits\10\bin"
+    )
+    foreach ($root in $roots) {
+        if (-not (Test-Path -LiteralPath $root)) { continue }
+        $candidates = Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+            Sort-Object { [version]$_.Name } -Descending
+        foreach ($candidate in $candidates) {
+            foreach ($toolDir in @('x64', 'x86')) {
+                $exe = Join-Path $candidate.FullName "$toolDir/signtool.exe"
+                if (Test-Path -LiteralPath $exe) { return $exe }
+            }
+        }
+    }
+    throw 'signtool.exe not found. Install the Windows SDK (or run this on a windows-latest GitHub runner).'
+}
+
 if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
     throw "Version must have four numeric parts for MSIX, for example 3.17.1.0 (got '$Version')."
 }
@@ -235,9 +256,8 @@ if ($LASTEXITCODE -ne 0) { throw "makeappx failed with exit code $LASTEXITCODE" 
 
 if ($CertificatePath) {
     Write-Step "Signing package for local testing"
-    $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
-    if (-not $signtool) { throw 'signtool.exe not found; install the Windows SDK or skip -CertificatePath.' }
-    & $signtool.Source sign /fd SHA256 /a /f $CertificatePath /p $CertificatePassword $msixPath
+    $signtool = Get-SignTool
+    & $signtool sign /fd SHA256 /a /f $CertificatePath /p $CertificatePassword $msixPath
     if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
 }
 

@@ -102,11 +102,23 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.
 
 ## 5. 关键词（最多 7 个，每个 ≤30 字符）
 
+Keywords 是按语言分开的字段，中文那份填中文词即可，不要求和英文一一对应。微软只限制数量和长度，不限字符集。
+
+英文（en-US）：
+
 ```
 launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 ```
 
-⚠️ 不要放 `Minecraft`、`Mojang`、`MC`。Mojang 指南明确禁止把他方名称用作搜索标签。
+中文（zh-CN）：
+
+```
+启动器, 模组管理, 整合包, 光影, 资源包, 存档管理, 沙盒游戏
+```
+
+⚠️ 不要放 `Minecraft`、`Mojang`、`MC`，也不要放 `我的世界`——那是 Minecraft 的官方中文名，同样属于他方商标。Mojang 指南明确禁止把他方名称用作搜索标签。
+
+`我的世界` 是中国区搜索量最大的词，放弃它意味着少掉相当一部分自然流量；这是合规要求，不用变通写法去绕（写「我的世界启动器」这类变体同样算使用商标）。
 
 ## 6. 分类与受众
 

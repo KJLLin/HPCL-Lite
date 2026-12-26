@@ -112,11 +112,12 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 
 | 字段 | 建议值 |
 | --- | --- |
-| 类别 | 游戏（Game）— 政策 10.1 要求能启动游戏的产品归类为游戏 |
-| 子类别 | 工具（Tools）如可选 |
+| 类别 | **实用工具（Utilities & tools）**，无子类别，次要类别留空 |
 | 受众 | 公众（Public） |
 | 年龄分级 | 按 IARC 问卷如实填写；启动器本身不含暴力/成人内容，通常 3+ 或 7+ |
 | 市场 | 全球；若担心 Minecraft 在部分地区的内容限制，可先只投放主要市场 |
+
+> **为什么不选"游戏"**：Policy 10.1 强制归类的只有三种 —— 远程游玩/远程控制**运行在其他设备或平台上**的游戏、提供订阅服务游戏库访问的客户端、同一游戏的多版本或同系列合集。本应用是本地启动器：不串流、不控制其他设备、后端没有游戏库、不分发游戏本体，三条都不沾。商店里同类的 Minecraft 工具（如 Vanilla RTX App）就归在 `Utilities & tools`。归游戏还会把产品拖进 Xbox 商店体系，并让中国区多一道游戏类材料要求。
 
 ## 7. 其他字段
 
@@ -147,6 +148,6 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 - [ ] 描述含 “NOT AN OFFICIAL MINECRAFT PRODUCT” 声明
 - [ ] 关键词不含商标
 - [ ] 隐私政策 URL 可公开访问（未登录也能打开）
-- [ ] 类别选为游戏
+- [ ] 类别选为实用工具（Utilities & tools），子类别留空
 - [ ] 包版本号四段且比上一次提交更高
 - [ ] 开发中心“身份”页的 Identity/Publisher 与打包参数完全一致

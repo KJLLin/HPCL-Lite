@@ -31,7 +31,7 @@
 
 ## 下载
 
-- **Microsoft Store**：搜索 `HPCL`（[商店链接](https://apps.microsoft.com/detail/9P2JJV11G0TD)，上架后可用）
+- **Microsoft Store**：搜索 `HPCL`（[商店链接](https://apps.microsoft.com/detail/9NRB4TDL2VFK)，上架后可用）
 - **其他平台**（Windows/macOS/Linux 的 JAR、EXE、DEB）：请到[主仓库发布页](https://github.com/KJLLin/HPCL-Launcher/releases)
 
 ## 构建

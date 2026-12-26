@@ -1,6 +1,6 @@
 # HPCL-Lite 微软商店提交清单
 
-面向 `KJLLin.HPCL`（Store ID `9P2JJV11G0TD`）的**首次**提交。开发者账号主体是家长，
+面向 `KJLLin.HPCL`（Store ID `9NRB4TDL2VFK`）的**首次**提交。开发者账号主体是家长，
 所以整个提交流程由**家长登录** Partner Center 操作，你在旁边核对字段。
 
 ---
@@ -31,7 +31,7 @@
 
 ## 2. 打开应用草稿
 
-左侧 **应用和游戏** → 列表里找 **HPCL**（Store ID `9P2JJV11G0TD`）→ 点进去 → **开始提交**。
+左侧 **应用和游戏** → 列表里找 **HPCL**（Store ID `9NRB4TDL2VFK`）→ 点进去 → **开始提交**。
 
 ---
 
@@ -200,7 +200,7 @@ WITH MOJANG. No Mojang/Microsoft logos or artwork. GPLv3.
 
 ## 11. 通过之后
 
-- 商店链接：`https://apps.microsoft.com/detail/9P2JJV11G0TD`
+- 商店链接：`https://apps.microsoft.com/detail/9NRB4TDL2VFK`
 - **你自己电脑上装了 `1.0.0.0` 自签名测试包，直接装商店版会冲突**（同 Identity 不同签名），
   先在「设置 → 应用」里卸载测试包，再从商店装
 - 商店版更新走 Microsoft Store，应用内不自更新（已按此设计）

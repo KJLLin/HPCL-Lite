@@ -6,7 +6,7 @@
 | --- | --- |
 | 产品名称 | HPCL |
 | 类别 | 游戏 |
-| Store ID | `9P2JJV11G0TD` |
+| Store ID | `9NRB4TDL2VFK` |
 | `Package/Identity/Name` | `KJLLin.HPCL` |
 | `Package/Identity/Publisher` | `CN=A6C847FE-BB33-4771-ABA7-5579EFDED0D0` |
 | `Package/Properties/PublisherDisplayName` | `KJLLin` |

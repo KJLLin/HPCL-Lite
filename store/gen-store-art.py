@@ -79,34 +79,6 @@ def _bolt(d, x0, y0, side):
                             fill=g.BOLT + (255,))
 
 
-def _diag_gradient(w, h, glow_at=None):
-    """Three-stop brand gradient along the top-left to bottom-right diagonal.
-
-    A plain vertical ramp over 1080px of the same two blues reads as a flat
-    fill, so the hero leans on a slightly wider diagonal and, when asked, a soft
-    radial lift behind the mark that makes the mark sit in light.
-    """
-    import numpy as np
-
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    t = (xx / max(1, w - 1)) * 0.30 + (yy / max(1, h - 1)) * 0.70
-    stops = [np.array((38, 142, 252), dtype=np.float32),
-             np.array(g.BLUE_MID, dtype=np.float32),
-             np.array((6, 68, 166), dtype=np.float32)]
-    lo = t < 0.5
-    f = np.where(lo, t / 0.5, (t - 0.5) / 0.5)[..., None]
-    c0 = np.where(lo[..., None], stops[0], stops[1])
-    c1 = np.where(lo[..., None], stops[1], stops[2])
-    rgb = c0 + (c1 - c0) * f
-
-    if glow_at is not None:
-        cx, cy, radius, strength = glow_at
-        dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-        rgb = rgb + np.clip(1.0 - dist / radius, 0.0, 1.0)[..., None] ** 2 * strength
-
-    return Image.fromarray(rgb.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-
-
 def cool_art(size=COOL):
     """1:1 tile: gradient, thin frame, corner brackets, mark, bolt badge.
 
@@ -149,30 +121,34 @@ def cool_art(size=COOL):
 
 
 def hero(w=HERO_W, h=HERO_H):
-    """16:9 banner: the mark with its bolt, parked left, top-right left empty.
+    """16:9 hero: the package's Wide310x150Logo lockup, re-laid for 1920x1080.
 
-    Scaling the icon up until the letters fill the frame turns the banner into a
-    wall of type. Keeping the mark at roughly logo size - badge tucked against
-    its lower-right corner exactly as on the icon - keeps it readable, and the
-    open right half is where the Store puts its own title and buy button.
+    draw_wide(1920, 1080) cannot simply be called: it derives every dimension
+    from the height and assumes the 310x150 (~2.07:1) aspect, so at 1.78:1 the
+    lockup comes out 1856px wide and starts at x=32 - straight through the
+    frame. The block and wordmark are therefore drawn with the same helpers at
+    cell sizes that fit the narrower aspect, and the pair is centred.
     """
-    # A pixel lattice was tried here and rejected: even at alpha 9 over a two-
-    # tone gradient the 60px cells read as JPEG blocking. The empty half stays
-    # empty; the radial lift alone carries it.
-    base = _diag_gradient(w, h, glow_at=(w // 2, h // 2, 1150, 46))
-    d = ImageDraw.Draw(base, "RGBA")
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    g._fill_gradient(d, w, h)
+    g._draw_frame(d, w, h)
 
-    cell = 52
-    total = 10 * cell + 2 * cell
-    badge, gap = 140, 28
-    mx = (w - (total + gap + badge)) // 2
-    my = (h - total) // 2
-    _block(d, mx, my, cell)
+    cell = 58
+    block = 12 * cell                      # 5+5 cells plus a 2-cell gap
+    word_cell = 32
+    word_h = 5 * word_cell
+    word_w = 23 * word_cell                # four glyphs, 6-cell pitch, minus tail
+    gap = 170
 
-    _bolt(d, mx + total + gap, my + total - badge, badge)
-    print(f"  hero: block {total}px at ({mx},{my}), badge {badge}px at "
-          f"({mx + total + 26},{my + total - badge})")
-    return base
+    total = block + gap + word_w
+    x0 = (w - total) // 2
+    g._draw_block(d, x0, (h - block) // 2, cell)
+    g._draw_word(d, "LITE", x0 + block + gap, (h - word_h) // 2, word_cell,
+                 g.BOLT + (255,))
+    print(f"  hero: block {block}px, word {word_w}x{word_h}px, lockup {total}px "
+          f"at x={x0}")
+    return im
 
 
 def main() -> None:

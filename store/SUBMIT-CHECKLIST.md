@@ -114,7 +114,9 @@
 **英文字段**：对应抄 STORE-LISTING 英文段，关键词 `launcher, mod manager, modpack, java edition, game launcher, forge, fabric`。
 
 **包装盒图 / 应用图标**：商店列表页要单独传一张 **300×300 PNG**，这个**不在包里**（包里那个
-`StoreLogo.png` 是 50×50，只给开始菜单用）。用 `store-assets/HpclStoreIcon300.png`。
+`StoreLogo.png` 是 50×50，只给开始菜单用）。用 `store/HPCL-StoreIcon-300.png`，
+要重新生成就 `python3 store/gen-store-icon.py`——它调的是 `config/launcher/gen_logo.py`
+同一个绘制函数，所以和包内图标同源同比例，不会出现"商店一个样、开始菜单另一个样"。
 
 **截图**：上传 5 张，顺序 `01-home` → `02-account` → `03-download` → `04-mods` → `05-settings`。
 每张配一句说明（STORE-LISTING 的「截图清单」里有现成的）。

@@ -132,7 +132,15 @@ def hero(w=HERO_W, h=HERO_H):
     im = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(im)
     g._fill_gradient(d, w, h)
-    g._draw_frame(d, w, h)
+
+    # Plain bevel only. _draw_frame also paints a highlight along the top and
+    # left edge; it reads as a thin line at 310x150 but becomes a 34px pale band
+    # once scaled to 1080 tall, so the hero gets the frame without it.
+    b = max(1, round(h * 3 / 64))
+    d.rectangle([0, 0, w - 1, b - 1], fill=g.EDGE_DARK + (255,))
+    d.rectangle([0, 0, b - 1, h - 1], fill=g.EDGE_DARK + (255,))
+    d.rectangle([0, h - b, w - 1, h - 1], fill=g.EDGE_DARK + (255,))
+    d.rectangle([w - b, 0, w - 1, h - 1], fill=g.EDGE_DARK + (255,))
 
     cell = 58
     block = 12 * cell                      # 5+5 cells plus a 2-cell gap

@@ -168,6 +168,11 @@ WITH MOJANG. No Mojang/Microsoft logos or artwork. GPLv3.
 
 **监管通知 / 备注**：留空。
 
+**受限能力复议（提交 2 起）**：首次提交因 `10.6.3` 拒了 `unvirtualizedResources`
+（缺支持联系方式/开发者网站 URL）。重提前先到 属性 → 支持信息 补填网站与支持联系，
+再把 `unvirtualizedResources` 理由整段换成 `store/CAPABILITY-APPEAL.md` 里的复议版，
+其余不动，概述页点「重新提交」。详见 `store/CAPABILITY-APPEAL.md`。
+
 ---
 
 ## 9. 提交
@@ -195,6 +200,7 @@ WITH MOJANG. No Mojang/Microsoft logos or artwork. GPLv3.
 | `10.4.1` 不是它能做的事却声称能做 | 描述越界 | 描述只说「启动器」 |
 | `10.8.1` 需要管理员权限 / 不安全 | 权限说明不清 | 认证备注写清两个 Capability 用途 |
 | `11.2` 未通过 Windows 应用认证工具包 | 包本身有问题 | 无签名依赖、MinVersion 正确 |
+| `10.6.3` 受限能力被拒 | 理由不足，缺支持联系/开发者 URL | 首次（12-28）已被拒过一次 unvirtualizedResources；复议文本与步骤见 `store/CAPABILITY-APPEAL.md` |
 
 ---
 

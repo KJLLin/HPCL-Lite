@@ -69,6 +69,19 @@ Developer website: https://github.com/KJLLin/HPCL-Lite
 Support contact: https://github.com/KJLLin/HPCL-Lite/issues
 ```
 
+## 500 字符上限（2026-12-29 实测）
+
+提交选项的受限能力理由框**只能粘贴 500 字符**（上面长版在 `saves whil` 处被截断，正好第 500 字）。
+贴下面这段 470 字符的短版：
+
+```text
+HPCL is a Minecraft: Java Edition launcher that shares %APPDATA%\.minecraft with the official launcher. Without unvirtualizedResources, MSIX redirects HPCL's new writes into LocalCache: worlds created via HPCL become invisible to the game and the official launcher, and saves are deleted on uninstall. Scope: only %APPDATA%\.minecraft, %APPDATA%\.hpcl, %LOCALAPPDATA%\HPCL.
+Website: https://github.com/KJLLin/HPCL-Lite
+Support: https://github.com/KJLLin/HPCL-Lite/issues
+```
+
+要点取舍：保留「共用 .minecraft」「不申请会被重定向进容器 → 游戏看不见、卸载删存档」「只豁免三个目录」「网站 + 支持链接」；删去背景介绍和微软原文引用。
+
 ## 核对过的事实
 
 - `store/AppxManifest.xml` L48–56：`desktop6:RegistryWriteVirtualization=disabled`、

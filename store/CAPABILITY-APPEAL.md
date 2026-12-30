@@ -94,3 +94,26 @@ Support: https://github.com/KJLLin/HPCL-Lite/issues
   `HMCL_USER_HOME = %APPDATA%\.hpcl`。
 - PFN `KJLLin.HPCL_anb6ktd0q0qcj` 与 `store/PRODUCT-IDENTITY.md` 一致。
 - 三个链接均公开可访问（HTTP 200）。
+---
+
+## 第二轮（12-29）认证结果：复议被拒，且新增 10.1.21 类别问题
+
+用户按上面 470 字版本 + 支持信息重提后，2026-12-29 报告（`reports/cert2/1230.pdf`）状态仍是
+**Attention needed**，列了两条：
+
+1. **10.1.21 Inaccurate Representation** — "The game is assigned to an app category but has game
+   functionality. Please create a new game in a game category. For more information regarding
+   categories, see: https://docs.microsoft.com/en-us/windows/uwp/publish/category-and-subcategory-table."
+2. **10.6.3 Capabilities** — `unvirtualizedResources` 又一次以完全相同措辞被拒
+   （"based on the information provided … A valid support contact or a developer website URL"）。
+
+判断：复议路线走死，不再往理由框里加字。下一步方向：
+
+- **能力**：删 `unvirtualizedResources`（连带 `desktop6:*Virtualization` 两行和 `virtualization:ExcludedDirectories` 块），
+  商店版默认游戏目录挪出 AppData、文案去掉「与官方启动器共用 .minecraft / 卸载不删存档」的承诺，
+  认证备注权限段只留 `runFullTrust`，重新打包提交。
+- **类别**：按 10.1 政策「游戏产品必须在 Store 里归为游戏」。未发布过的产品可在新提交的属性页里试选「游戏」
+  （微软文档：*Once you publish this product, you won't be able to pick the Games category in a new
+  submission.*）；下拉没有「游戏」就只能照报告说的新建一个「游戏」产品（新 Identity → 重打包 → 全量重填）。
+  官方 Minecraft Launcher 在 Store 里就是「游戏 → 动作与冒险」。转成游戏后，市场页的中国区要 ISBN
+  （版号），没有就只能不勾中国区——国内商店搜不到。

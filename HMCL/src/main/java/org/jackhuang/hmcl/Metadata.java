@@ -118,7 +118,27 @@ public final class Metadata {
     }
 
     public static final Path CURRENT_DIRECTORY = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
-    public static final Path MINECRAFT_DIRECTORY = OperatingSystem.getWorkingDirectory("minecraft");
+
+    /// Returns the default game folder.
+    ///
+    /// Retail builds keep the classic `%APPDATA%\.minecraft` so they can share data
+    /// with the official launcher. Store builds cannot: without the
+    /// unvirtualizedResources capability MSIX redirects every new file written under
+    /// AppData into the package container, where other programs cannot see it and
+    /// uninstalling deletes it. Store builds use `%USERPROFILE%\HPCL\minecraft`
+    /// instead, which is outside AppData and therefore not virtualized.
+    private static Path defaultMinecraftDirectory() {
+        if (!STORE_MODE)
+            return OperatingSystem.getWorkingDirectory("minecraft");
+
+        String userProfile = System.getenv("USERPROFILE");
+        Path base = StringUtils.isNotBlank(userProfile)
+                ? Path.of(userProfile)
+                : Path.of(System.getProperty("user.home", "."));
+        return base.resolve("HPCL").resolve("minecraft").toAbsolutePath().normalize();
+    }
+
+    public static final Path MINECRAFT_DIRECTORY = defaultMinecraftDirectory();
     public static final Path HMCL_USER_HOME;
     public static final Path HMCL_LOCAL_HOME;
     public static final Path DEPENDENCIES_DIRECTORY;

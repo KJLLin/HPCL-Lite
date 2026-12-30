@@ -41,14 +41,14 @@ HPCL 是一个独立的 Minecraft: Java Edition 启动器，帮助你在一台�
 • 版本与加载器安装：支持 Forge、NeoForge、Fabric、Quilt 等常见加载器
 • 模组与整合包：从 Modrinth 搜索、安装、更新
 • Java 运行时管理：自动识别已安装的 Java，或按版本要求选择运行时
-• 与官方启动器互通：默认不隔离原版实例，直接使用 %APPDATA%\.minecraft，存档、资源包、截图、服务器列表与官方启动器
-  共享同一份；需要独立模组环境的实例可以在创建时开启隔离
+• 游戏文件夹：默认使用 %USERPROFILE%\HPCL\minecraft，存档、资源包、截图、服务器列表都在这里，
+  卸载启动器不会删掉；需要独立模组环境的实例可以在创建时开启隔离
 • 实例导出与导入：把整合包打包分享，或导入他人分享的实例
 • 深色/浅色主题与中文界面
 
 数据与隐私
 • 不收集遥测，不上传存档、日志或服务器地址
-• 设置与日志保存在 %LOCALAPPDATA%\HPCL
+• 设置与日志保存在应用自己的数据文件夹
 • 商店版由 Microsoft Store 负责更新，应用不会自行下载安装包替换自身
 
 关于本应用
@@ -69,15 +69,14 @@ Highlights
 • Version and loader install: Forge, NeoForge, Fabric, Quilt and more
 • Mods and modpacks: search, install and update from Modrinth
 • Java runtime management: reuse an installed JDK or pick the runtime a version needs
-• Shares data with the official launcher: vanilla instances use %APPDATA%\.minecraft directly, so worlds, resource
-  packs, screenshots and server lists are the same files the official launcher reads; isolated instances can be
-  created when a mod set needs its own folder
+• Game folder: worlds, resource packs, screenshots and server lists live in %USERPROFILE%\HPCL\minecraft and
+  are kept when the launcher is uninstalled; isolated instances can be created when a mod set needs its own folder
 • Instance export and import: share a modpack as one file, or import someone else's
 • Dark and light themes, full Chinese and English interface
 
 Data and privacy
 • No telemetry; saves, logs and server addresses are never uploaded
-• Settings and logs live in %LOCALAPPDATA%\HPCL
+• Settings and logs live in the app's own data folder
 • Store builds are updated by Microsoft Store; the app never downloads and replaces itself
 
 About
@@ -124,12 +123,13 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 
 | 字段 | 建议值 |
 | --- | --- |
-| 类别 | **实用工具（Utilities & tools）**，无子类别，次要类别留空 |
+| 类别 | **游戏（Games）**，流派选「其他」，次要类别无 |
 | 受众 | 公众（Public） |
-| 年龄分级 | 按 IARC 问卷如实填写；启动器本身不含暴力/成人内容，通常 3+ 或 7+ |
-| 市场 | 全球；若担心 Minecraft 在部分地区的内容限制，可先只投放主要市场 |
+| 年龄分级 | 新游戏产品要重做一遍 IARC 问卷；上次结果 IARC 3+ / ESRB E / PEGI 3 |
+| 市场 | **不勾中国**（Partner Center 标着「中国（需要 ISBN）」，游戏没版号上不了）；其余市场全选 |
+| 设备家族 | 只勾 Windows 10/11 桌面，不勾 Xbox（勾了才要 Xbox Live 创意者计划） |
 
-> **为什么不选"游戏"**：Policy 10.1 强制归类的只有三种 —— 远程游玩/远程控制**运行在其他设备或平台上**的游戏、提供订阅服务游戏库访问的客户端、同一游戏的多版本或同系列合集。本应用是本地启动器：不串流、不控制其他设备、后端没有游戏库、不分发游戏本体，三条都不沾。商店里同类的 Minecraft 工具（如 Vanilla RTX App）就归在 `Utilities & tools`。归游戏还会把产品拖进 Xbox 商店体系，并让中国区多一道游戏类材料要求。
+> **类别经过**：12-28 首轮只卡 10.6.3；12-29 第二轮新增 **10.1.21**「The game is assigned to an app category but has game functionality. Please create a new game in a game category.」。旧产品是「应用」建的，属性页类别下拉里没有「游戏」，所以只能按报告说的新建「游戏」产品。官方 Minecraft Launcher 在 Store 里也是游戏类别（动作与冒险）。转成游戏后中国区要 ISBN，我们没有 → 只能不在中国区上架。
 
 ## 7. 其他字段
 

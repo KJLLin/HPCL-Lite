@@ -102,7 +102,9 @@ public final class GameDirectoryManager {
             return i18n("game_directory.default");
         }
         if (isGameDirectoryPath(gameDirectory, HOME_GAME_DIRECTORY_PATH)) {
-            return i18n("game_directory.home");
+            // The "home" game folder is the official launcher's .minecraft in retail builds,
+            // but a plain %USERPROFILE%\HPCL\minecraft folder in Microsoft Store builds.
+            return i18n(Metadata.STORE_MODE ? "game_directory.store" : "game_directory.home");
         }
 
         return gameDirectory.getId().toString();

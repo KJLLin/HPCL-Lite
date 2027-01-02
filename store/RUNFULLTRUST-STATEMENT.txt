@@ -1,0 +1,6 @@
+HPCL is a JavaFX desktop app packaged as a Win32 MSIX. runFullTrust is required to:
+1. Start the game: spawn javaw.exe with classpath and JVM arguments as a child process.
+2. Read and write the game folder %USERPROFILE%\HPCL\minecraft (worlds, mods, resource packs) and let the game do the same.
+3. Download game files (version JSON, libraries, assets, mods) into folders the user picks.
+4. Run the trimmed JRE inside the package that draws the UI.
+No admin rights, no system changes; not a store.

@@ -8,11 +8,13 @@ Partner Center 的“商店列表”按语言分别填写。下面给出中文�
 
 ## 1. 产品名称（需先在 Partner Center 预留）
 
+新建「游戏」产品时，保留名称按顺序试（前三个是旧应用产品预留过的，同账号能否复用到新产品要试了才知道）：
+
 ```
-HPCL
+HPCL Launcher → HPCL 启动器 → HPCL → KJLLin HPCL → HPCL Craft Launcher
 ```
 
-若 `HPCL` 已被占用，按优先级使用：`HPCL Launcher` → `KJLLin HPCL` → `HPCL Craft Launcher`。**不要**用 `Minecraft Launcher`、`MC 启动器`。
+**不要**用 `Minecraft Launcher`、`MC 启动器`。名字定了之后，商店列表里的「产品名称」按语言照写：英文 `HPCL Launcher`，中文 `HPCL 启动器`（如果最后用的不是这两个，就都写实际名字）。
 
 ## 2. 简短描述（≤270 字符）
 
@@ -160,6 +162,6 @@ launcher, mod manager, modpack, java edition, game launcher, forge, fabric
 - [ ] 描述含 “NOT AN OFFICIAL MINECRAFT PRODUCT” 声明
 - [ ] 关键词不含商标
 - [ ] 隐私政策 URL 可公开访问（未登录也能打开）
-- [ ] 类别选为实用工具（Utilities & tools），子类别留空
+- [ ] 类别是游戏（Games），流派选「其他」
 - [ ] 包版本号四段且比上一次提交更高
 - [ ] 开发中心“身份”页的 Identity/Publisher 与打包参数完全一致

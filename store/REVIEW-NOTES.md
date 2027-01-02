@@ -14,7 +14,7 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 1. What the app does
    - Manages multiple game instances, installs loaders (Forge/NeoForge/Fabric/Quilt)
      and mods, then starts the game the user already owns.
-   - It is not a store, not a subscription service, and not a game itself.
+   - It is not a store and not a subscription service.
 
 2. How to test WITHOUT a Minecraft account
    - On first launch the launcher opens its main page directly; browsing instances,
@@ -28,14 +28,15 @@ credentials other than what the user enters on Microsoft's own sign-in page.
      of creating one.
 
 3. Permissions
-   - runFullTrust: required by every packaged desktop (Win32) application.
-   - unvirtualizedResources: required so that the launcher config, the account database
-     and .minecraft saves live in the normal %APPDATA% / %LOCALAPPDATA% folders instead
-     of the package container. Without it, uninstalling HPCL would delete the user's
-     saves along with the app. The package requests no camera, microphone, location or
-     broadFileSystemAccess capability.
-   - Writes are limited to %LOCALAPPDATA%\HPCL, %APPDATA%\.hpcl and the game directory
-     the user picks.
+   - runFullTrust is the only capability requested; the package asks for no restricted
+     capability (no unvirtualizedResources, no camera, microphone, location or
+     broadFileSystemAccess).
+   - Launcher settings, accounts, caches, logs and downloaded Java runtimes stay in the
+     package's own AppData container.
+   - Game instances, mods and saves live in %USERPROFILE%\HPCL\minecraft, a plain
+     folder under the user profile (outside AppData, so it is not virtualized); the
+     game can read and write it and uninstalling HPCL does not delete it.
+   - No other location is written.
 
 4. Java runtime (downloaded on demand, only after the user agrees)
    - The package contains a trimmed runtime (jlink) that runs the launcher UI only.
@@ -112,7 +113,7 @@ credentials other than what the user enters on Microsoft's own sign-in page.
 | 是否分发游戏本体 | 否。启动器只下载 Mojang 官方 CDN 的版本清单与资源，且用的是用户自己的授权 |
 | 是否提供盗版/离线破解 | 否。商店版只保留微软账户登录，离线档案入口已移除；不存在绕过授权的路径 |
 | 为什么要 runFullTrust | 打包的 Win32 桌面应用必需，否则无法启动 jpackage 生成的 exe |
-| 为什么要 unvirtualizedResources | 不申请的话 MSIX 会把写入重定向进包容器，卸载应用会连配置和 `.minecraft` 存档一起删掉 |
+| 为什么没有 unvirtualizedResources | 受限能力两次被 Store 拒（10.6.3），已从包里删掉；商店版默认游戏目录改到 `%USERPROFILE%\HPCL\minecraft`，不放 AppData，所以不需要该能力 |
 | 为什么要联网 | 登录、下载版本、搜索模组；不联网也能进入界面管理已有实例 |
 | 为什么要下载 Java | 包内只有跑界面用的裁剪运行时。下载前先扫本机已有 JDK（含官方启动器那份）；确实没有时才弹窗询问，说明来源（Mojang 官方运行时清单）、体积（约 200MB）和用途，用户点"是"才下载，装进 `%LOCALAPPDATA%\HPCL\java`。点"否"则中止启动并给出手动安装入口（Microsoft Build of OpenJDK / Eclipse Temurin），不写系统目录、不需要管理员 |
 | 会不会自己更新 | 不会。`HPCLUpdateManager` 在商店构建中被 `Metadata.STORE_MODE` 短路 |
